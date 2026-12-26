@@ -37,7 +37,7 @@ The declarations in this section are in `Idempotent_Ultrafilters.Universe`. The 
 
 ### The two generic extensions
 
-Let $`\kappa`$ be strongly inaccessible in the ground model. Collapse the cardinals below $`\kappa`$ by the Lévy collapse $`\operatorname{Coll}(\omega,{<}\kappa)`$, let $`W`$ be the extension and put $`N=L(\mathbb R)^W`$. Here and below a real is a subset of $`\omega`$. The following conclusions hold for **every** choice of the indicated generics ([`Collapse.over_reals`](Idempotent_Ultrafilters/CollapseOverReals.lean#L20)).
+Let $`\kappa`$ be strongly inaccessible in the ground model. Collapse the cardinals below $`\kappa`$ by the Lévy collapse $`\mathrm{Coll}(\omega,{<}\kappa)`$, let $`W`$ be the extension and put $`N=L(\mathbb R)^W`$. Here and below a real is a subset of $`\omega`$. The following conclusions hold for **every** choice of the indicated generics ([`Collapse.over_reals`](Idempotent_Ultrafilters/CollapseOverReals.lean#L20)).
 
 | Model | Construction | Ultrafilters on $`\omega`$ |
 | --- | --- | --- |
