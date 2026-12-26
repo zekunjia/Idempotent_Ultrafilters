@@ -26,12 +26,11 @@ Fernández-Bretón, Navarro-Castillo and Soria-Rojas give a negative answer **as
 
 ## Main results on existence
 
-The declarations in this section are in `Idempotent_Ultrafilters.Universe`. The ground-model hypothesis is the existence of a **countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal**. The cardinal is inaccessible in the model. This hypothesis concerns the existence of a model, not just the consistency of a theory.
+The declarations in this section are in `Idempotent_Ultrafilters.Universe`. All three results assume the existence of the model specified in the first row, not merely the consistency of its theory.
 
 | Statement | Lean declaration |
 | --- | --- |
-| The implication $`\mathsf{IUF}\to\mathsf{NUF}`$ is provable by logic alone. No ground-model hypothesis is needed. | [`Strict.forward`](Idempotent_Ultrafilters/UniverseStrict.lean#L84) |
-| Under the ground-model hypothesis the converse is not provable in $`\mathsf{ZF}`$ or in $`\mathsf{ZF}+\mathsf{DC}`$. | [`Strict.strictness_of_ground`](Idempotent_Ultrafilters/UniverseStrict.lean#L93) |
+| If there is a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal, then neither $`\mathsf{ZF}`$ nor $`\mathsf{ZF}+\mathsf{DC}`$ proves $`\mathsf{NUF}\to\mathsf{IUF}`$. | [`Strict.strictness_of_ground`](Idempotent_Ultrafilters/UniverseStrict.lean#L93) |
 | There are countable transitive models $`M\subseteq T`$ with the same reals and ordinals. In $`M`$ there is a free ultrafilter but no free idempotent. In $`T`$ there are free idempotents but none is definable from an old free ultrafilter, even with set quantifiers. | [`StrongLimit.separation_pair`](Idempotent_Ultrafilters/StrongSeparation.lean#L36), [`AvoidancePair.new`](Idempotent_Ultrafilters/UniverseAvoidance.lean#L73) |
 | One ground model yields both of these models and a third, constructible model with a parameter-free definition of a free idempotent. | [`StrongLimit.three_models`](Idempotent_Ultrafilters/SeparationTriple.lean#L30) |
 
@@ -61,7 +60,7 @@ Fix a free ultrafilter $`U`$. Consider the two-sorted structure
 
 The last symbol is a predicate on the set sort: $`U(X)`$ means $`X\in U`$. A formula may quantify over numbers and sets of numbers and use finitely many parameters of either sort. It cannot quantify over ultrafilters. Write $`Q(U)`$ for the assertion that **no free idempotent is definable in $`\mathcal A_U`$**.
 
-Under the [ground-model hypothesis](#main-results-on-existence), the sentence
+Assume there is a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal. Then the sentence
 
 ```math
 \exists U\,\bigl(U\text{ is a free ultrafilter on }\omega\ \land\ Q(U)\bigr)
