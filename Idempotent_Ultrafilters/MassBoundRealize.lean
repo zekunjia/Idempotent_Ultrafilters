@@ -19,9 +19,9 @@ open scoped Topology
 
 variable {μ : ProbabilityMeasure (Board M B)}
 
-theorem readings (h : TransitiveZF M) (hm : M.Countable)
+theorem readings_of_ready (h : TransitiveZF M) (hm : M.Countable)
     (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
-    (hw : Charge M (world M H) w) (good : Good M H (family v) B w) :
+    (hw : Charge M (world M H) w) (ready : ∀ t ∈ B, Ready M H B w t) :
     ∃ μ, Reads M H B w μ := by
   let _ := countable_member h hm mb
   let _ := countable_member h hm (masks_mem h)
@@ -31,6 +31,12 @@ theorem readings (h : TransitiveZF M) (hm : M.Countable)
   refine ⟨μ,fun A ha => ?_⟩
   have lim := (ENNReal.tendsto_toReal (measure_ne_top μ.toMeasure A)).comp (t _ ha)
   exact lim.congr' (Eventually.of_forall fun i => hp i A ha
-    (h.transitive alg.family (alg.clopen _ (board_active h mh mb sub good i) A ha)))
+    (h.transitive alg.family (alg.clopen _ (board_active_of_ready h mh mb sub ready i) A ha)))
+
+theorem readings (h : TransitiveZF M) (hm : M.Countable)
+    (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (hw : Charge M (world M H) w) (good : Good M H (family v) B w) :
+    ∃ μ, Reads M H B w μ :=
+  readings_of_ready h hm mh mb sub hw good.2.1
 
 end Idempotent_Ultrafilters.Universe.Mass.FiniteSearch

@@ -35,8 +35,8 @@ def side (g : Member (masks M)) (a : Board M B) : Sheet B := fun j => a (g,j)
 theorem side_continuous (g : Member (masks M)) : Continuous (side (B := B) g) :=
   continuous_pi fun _ => continuous_apply _
 
-theorem read_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
-    (good : Good M H (family v) B w) (i : ℕ) (j : Coord B) :
+theorem read_active_of_ready (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (ready : ∀ t ∈ B, Ready M H B w t) (i : ℕ) (j : Coord B) :
     ZFSet.sep (fun x => read M H B i x j = true) (world M H) ∈ active M H B := by
   cases j with
   | inl a =>
@@ -48,7 +48,7 @@ theorem read_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B 
       exact bit_supported h (coords_mem h mh) (pair_coords (empty_mask h) (sub t.property))
         (pair_coords (empty_mask h) t.property)
     · let E := readAt (row M (coords M H) t.val m) i
-      have he : E ∈ active M H B := (good.2.1 _ t.property m).2.1 i
+      have he : E ∈ active M H B := (ready _ t.property m).2.1 i
       have e : ZFSet.sep (fun x => x ∈ E) (world M H) = E := by
         ext x
         rw [ZFSet.mem_sep]
@@ -56,14 +56,24 @@ theorem read_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B 
       simp only [read,decide_eq_true_eq]
       exact e.symm ▸ he
 
-theorem board_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
-    (good : Good M H (family v) B w) (i : ℕ) (p : Member (masks M) × Coord B) :
+theorem read_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (good : Good M H (family v) B w) (i : ℕ) (j : Coord B) :
+    ZFSet.sep (fun x => read M H B i x j = true) (world M H) ∈ active M H B :=
+  read_active_of_ready h mh mb sub good.2.1 i j
+
+theorem board_active_of_ready (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (ready : ∀ t ∈ B, Ready M H B w t) (i : ℕ) (p : Member (masks M) × Coord B) :
     ZFSet.sep (fun x => board M H B i x p = true) (world M H) ∈ active M H B := by
-  have e := turn_active h mh sub p.1.property (read_active h mh mb sub good i p.2)
+  have e := turn_active h mh sub p.1.property (read_active_of_ready h mh mb sub ready i p.2)
   refine Eq.mp ?_ e
   apply congrArg (fun A => A ∈ active M H B)
   ext x
   simp only [mem_inverse,ZFSet.mem_sep,board]
   exact and_congr_right fun hx => and_iff_right (turn_into h mh p.1.property x hx)
+
+theorem board_active (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (good : Good M H (family v) B w) (i : ℕ) (p : Member (masks M) × Coord B) :
+    ZFSet.sep (fun x => board M H B i x p = true) (world M H) ∈ active M H B :=
+  board_active_of_ready h mh mb sub good.2.1 i p
 
 end Idempotent_Ultrafilters.Universe.Mass.FiniteSearch

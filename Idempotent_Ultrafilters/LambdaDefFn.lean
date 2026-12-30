@@ -13,7 +13,7 @@ A function is defined by its graph on the whole numerical domain.
 
 namespace Idempotent_Ultrafilters.Higher.Lambda.Henkin.Frame
 
-variable (C : Frame)
+variable {indexed : Bool} (C : Frame indexed)
 
 @[simp] theorem pair_left_right {indexed : Bool} (C : Frame indexed) (z : C.Num) : C.pair (C.left z) (C.right z) = z := by
   cases indexed with
@@ -66,7 +66,7 @@ theorem num (k : ℕ) : C.DefFn (fun _ => C.numeral k) :=
 
 theorem zero : C.DefFn (fun _ => C.zero) := num C 0
 
-theorem succ : C.DefFn C.succ := by
+theorem succ (C : Frame) : C.DefFn C.succ := by
   have e : C.value (.add .arg (.num 1)) = C.succ := by
     funext z
     exact C.arith (.prim (Internal.Truth.Term.add .arg (.num 1)).primrec (.var 0))

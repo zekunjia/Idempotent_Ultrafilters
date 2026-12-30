@@ -13,6 +13,15 @@ variable {indexed : Bool}
 
 variable {C : Frame indexed} {Γ Δ Θ : Ctx} {σ τ : Ty}
 
+theorem sign_bound (C : Frame indexed) (x : C.Num) :
+    C.LE (C.unary (Primrec.nat_min.comp Primrec.id (Primrec.const 1)) x) (C.succ C.zero) := by
+  cases indexed with
+  | false => exact (C.localRules rfl).minBound x C.zero C.zero C.zero
+  | true =>
+    have v := Frame.Computes.var C (fun _ => x) 0
+    exact ((v.unary (Primrec.nat_min.comp Primrec.id (Primrec.const 1))).le
+      (Frame.Computes.zero C _).succ).valid fun _ => min_le_right _ _
+
 /-- Numerical comprehension with values bounded by one, preserving zero
 as the truth value. -/
 theorem Numeric.bits {P : C.Num → Prop} (d : Numeric C [N] fun e => P e.2) :
@@ -25,11 +34,7 @@ theorem Numeric.bits {P : C.Num → Prop} (d : Numeric C [N] fun e => P e.2) :
   refine ⟨t,?_,fun i => ?_⟩
   · intro i
     rw [ht]
-    cases indexed with
-    | false => exact (C.localRules rfl).minBound (C.read f i) C.zero C.zero C.zero
-    | true =>
-      have x := Frame.Computes.var C (fun _ => C.read f i) 0
-      exact ((x.unary h).le (Frame.Computes.zero C _).succ).valid fun _ => min_le_right _ _
+    exact C.sign_bound _
   · rw [ht]
     exact (C.min_one _).trans (hf i)
 

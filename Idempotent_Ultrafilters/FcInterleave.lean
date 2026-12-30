@@ -1,6 +1,7 @@
 module
 
 public import Idempotent_Ultrafilters.FcFrame
+public import Idempotent_Ultrafilters.NumericalBits
 public import Idempotent_Ultrafilters.SatMixBase
 
 /-! # Even and odd columns using constant and distribution combinators -/
@@ -43,7 +44,7 @@ def joinTerm (B X : Term Γ R) : Term Γ R :=
     (zipReal Primrec₂.natPair (compReal B j) (compReal X j)) i
 
 def interleave (B X : Term Γ R) : Term Γ R :=
-  compReal (joinTerm B X) (un _ Lambda.Henkin.Frame.mixPr)
+  sign (compReal (joinTerm B X) (un _ Lambda.Henkin.Frame.mixPr))
 
 namespace Chain
 
@@ -60,11 +61,17 @@ theorem val_joinTerm (B X : Term Γ R) (n : C.Num) :
     (apply C 0 N (C.val a B) (d.model.right n))
     (apply C 0 N (C.val a X) (d.model.right n))
 
+theorem interleave_bits (B X : Term Γ R) : d.model.Bits (C.val a (interleave B X)) := by
+  intro n
+  change d.model.LE (apply C 0 N (C.val a (interleave B X)) n) _
+  erw [interleave,val_sign (C := C) (e := a) _ n]
+  exact d.model.sign_bound _
+
 theorem val_interleave (B X : Term Γ R) (n : C.Num) :
     apply C 0 N (C.val a (interleave B X)) n = C.zero ↔
       d.model.mixed (C.val a B) (C.val a X) n := by
-  rw [interleave, val_compReal]
-  exact d.val_joinTerm (a := a) B X (C.unary Lambda.Henkin.Frame.mixPr n)
+  rw [interleave, val_sign, val_compReal]
+  exact (d.model.min_one _).trans (d.val_joinTerm (a := a) B X (C.unary Lambda.Henkin.Frame.mixPr n))
 
 end Framed
 

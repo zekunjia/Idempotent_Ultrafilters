@@ -63,10 +63,12 @@ theorem transform_pr (p : Internal.Truth.Expr) : Primrec (transform p) := by
   | ex _ ih => exact quantify_pr.comp ih
   | atArg t _ ih => exact (invoke_pr t).comp ih
 
-variable {C : Frame} {A Y : C.Num → Prop} {T : C.Real} {k : C.Num}
+section
+
+variable {indexed : Bool} {C : Frame indexed} [C.SyntaxLaws] [ExactNumerals C] {A Y : C.Num → Prop} {T : C.Real} {k : C.Num}
 
 theorem evalStart (h : C.Clauses A T) : names T (C.numeral start) A := by
-  rw [start,pred,pairNum,← C.unary_numeral var_pr]
+  rw [start,pred,pairNum,← ExactNumerals.unary (C := C) var_pr]
   exact h.initial
 
 theorem evalToggle (h : C.Clauses A T) :
@@ -76,6 +78,10 @@ theorem evalToggle (h : C.Clauses A T) :
     C.tv_zero,evalStart h s,value_left,value_arg,slot_self,slot_other _ _ (show 0 ≠ 1 by decide)]
   simp [slot]
   tauto
+
+end
+
+variable {C : Frame} {A Y : C.Num → Prop} {T : C.Real} {k : C.Num}
 
 theorem eval2 {f g : ℕ → ℕ} (a : Primrec f) (b : Primrec g) (j : ℕ) (x : C.Num) :
     C.unary (Primrec₂.natPair.comp (Primrec.const j) (Primrec₂.natPair.comp a b)) x =

@@ -196,4 +196,31 @@ theorem stack (h : TransitiveZF N) (f : ℕ → Program N) (k : ℕ → ℕ)
   · intro i
     exact (root_port f k i).1.symm ▸ stacked_matches f k i (k i)
 
+/-- Stack the dictionaries in the same disjoint slots as the instructions.
+The root ports select the designated instructions, and the only ports
+which are not moved into the copy are literal atom coordinates. -/
+theorem stack_layout (h : TransitiveZF N) (f : ℕ → Program N) (k : ℕ → ℕ) (b : ℕ → V)
+    (mf : omegaGraph (fun i => (f i).raw) ∈ N) (mk : MapCode N k) (mb : omegaGraph b ∈ N) :
+    ∃ (Q : Program N) (r : V) (u : ℕ → ℕ → ℕ), r ∈ N ∧ opcode Q.raw 1 = 2 ∧
+      (∀ i, port Q.raw 0 i = u i (k i) ∧ port Q.raw 1 i = u i (k i)) ∧
+      (∀ i j, readAt r (u i j) = readAt (b i) j) ∧
+      (∀ i j, opcode Q.raw (u i j) = opcode (f i).raw j) ∧
+      ∀ i j m, port Q.raw (u i j) m =
+        if opcode (f i).raw j = 1 then port (f i).raw j m else u i (port (f i).raw j m) := by
+  let r := omegaGraph fun x => readAt (b (unpack (fun i _ _ => i) x 0))
+    (unpack (fun _ j _ => j) x 0)
+  have mr : r ∈ N := by
+    apply omegaGraph_of_term h
+    have x := (first N 0).num h
+    have z : Number N (fun _ : Env 1 => 0) := Term.param (nat_mem_model h 0)
+    have i := unpack_term h x z (fun i _ _ => i) (fun a _ _ => a)
+    have j := unpack_term h x z (fun _ j _ => j) (fun _ a _ => a)
+    exact (Diagonal.term h mb i).readAt j h
+  have rt : 3 ≤ opcode (code (stacked f k)) 0 := by simp [opcode,code,stacked]
+  refine ⟨⟨stacked f k,stacked_mem f k h mf mk,stacked_founded f k,rt⟩,r,slot,mr,?_,
+    root_port f k,?_,slot_opcode f k,slot_port f k⟩
+  · simp [raw,opcode,code,stacked]
+  · intro i j
+    simp only [r,readAt_graph,unpack_slot]
+
 end Idempotent_Ultrafilters.Universe.Mass.FiniteSearch.Circuit.Program

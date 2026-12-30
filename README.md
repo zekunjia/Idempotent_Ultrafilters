@@ -2,11 +2,13 @@
 
 There is a free ultrafilter $`U`$ on $`\omega`$ such that **neither a free additive idempotent nor an ordered product of two free ultrafilters is arithmetically definable from $`U`$**. Every P-point has this property, but the existence proof does not assume that there are P-points.
 
-This Lean 4 formalization also gives a negative answer to [Di Nasso and Tachtsis’s question][question] about existence in $`\mathsf{ZF}`$, relative to a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal. Even with dependent choice, the existence of a free ultrafilter does not imply the existence of a free idempotent. The same construction gives an [independence result for definitions with set quantifiers](#definitions-with-set-quantifiers).
+The formalization also gives a negative answer to [Di Nasso and Tachtsis’s question][question] about existence in $`\mathsf{ZF}`$, relative to a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal. Even with dependent choice, the existence of a free ultrafilter does not imply the existence of a free idempotent. The same construction gives an [independence result for definitions with set quantifiers](#definitions-with-set-quantifiers).
 
 The [arithmetic theorem](#main-results-on-arithmetic-definability) needs no large cardinal hypothesis. The [higher-order arithmetic results](#higher-order-arithmetic) distinguish what can be proved about a given free ultrafilter in three weaker systems.
 
 For a selective ultrafilter $`p`$, a free ultrafilter is [Kleene reducible](#kleene-reducibility) to $`p`$ if and only if it is generated from principal ultrafilters by taking [$`p`$-limits](#notation-and-definitions). This proves a conjecture of Blass. In particular, no free idempotent is Kleene reducible to $`p`$.
+
+**Verification.** The Lean 4 formalization is complete. All library theorems passed the [axiom audit and kernel replay](#build-and-verify). See [Results and hypotheses](RESULTS.md) for the individual constructions and their assumptions.
 
 ## Di Nasso and Tachtsis’s question
 
@@ -40,13 +42,13 @@ In the [generic extension below](#the-two-generic-extensions) the reals cannot b
 
 ## Main results on existence
 
-The declarations in this section are in `Idempotent_Ultrafilters.Universe`. All three results assume the existence of the model specified in the first row, not merely the consistency of its theory. The ground need not satisfy $`V=L`$.
+The three results below assume that **there is a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal**. The theorems take [existence of the model](Idempotent_Ultrafilters/UniverseGround.lean#L56), not just consistency of the theory, as an explicit hypothesis. The ground need not satisfy $`V=L`$: [passing to its constructible universe](Idempotent_Ultrafilters/UniverseGround.lean#L70) preserves the required inaccessibility. Declaration names in the table are relative to `Idempotent_Ultrafilters.Universe`.
 
 The nonprovability and independence statements hold for **any** sentences in the language of membership expressing the indicated properties in every transitive model of $`\mathsf{ZF}`$ ([`Expresses`](Idempotent_Ultrafilters/UniverseSemantic.lean#L20)). Lean [checks this condition](Idempotent_Ultrafilters/UniverseSemantic.lean#L23) for the library’s choices of $`\mathsf{DC}`$, $`\mathsf{AC}`$, $`\mathsf{NUF}`$, $`\mathsf{IUF}`$ and the [existence sentence below](#definitions-with-set-quantifiers). For a different textbook encoding, one still has to check this truth condition. The proof does not require the encodings to be provably equivalent in $`\mathsf{ZF}`$.
 
 | Statement | Lean declaration |
 | --- | --- |
-| If there is a countable transitive model of $`\mathsf{ZFC}`$ with a strongly inaccessible cardinal, then neither $`\mathsf{ZF}`$ nor $`\mathsf{ZF}+\mathsf{DC}`$ proves $`\mathsf{NUF}\to\mathsf{IUF}`$. | [`not_provable_any`](Idempotent_Ultrafilters/UniverseSemantic.lean#L33) |
+| Neither $`\mathsf{ZF}`$ nor $`\mathsf{ZF}+\mathsf{DC}`$ proves $`\mathsf{NUF}\to\mathsf{IUF}`$. | [`not_provable_any`](Idempotent_Ultrafilters/UniverseSemantic.lean#L33) |
 | There are countable transitive models $`M\subseteq T`$ with the same subsets of $`\omega`$ and the same ordinals, where $`M\models\mathsf{ZF}+\mathsf{DC}`$ and $`T\models\mathsf{ZFC}+\mathsf{CH}`$. In $`M`$ there is a free ultrafilter but no free idempotent. In $`T`$ there are free idempotents but none is definable from an old free ultrafilter, even with set quantifiers. | [`StrongLimit.separation_pair`](Idempotent_Ultrafilters/StrongSeparation.lean#L36), [`AvoidancePair.new`](Idempotent_Ultrafilters/UniverseAvoidance.lean#L73) |
 | One ground model yields both of these models and a third, constructible model with a parameter-free definition of a free idempotent. | [`StrongLimit.three_models`](Idempotent_Ultrafilters/SeparationTriple.lean#L30) |
 
@@ -62,13 +64,17 @@ Let $`\kappa`$ be strongly inaccessible in the ground model. Lean uses the [equi
 
 Neither of the last two steps adds reals. Both $`N`$ and $`M`$ satisfy $`\mathsf{ZF}+\mathsf{DC}`$. In $`M`$ the reals cannot be well-ordered, whereas $`T`$ satisfies $`\mathsf{ZFC}+\mathsf{CH}`$. The models can have the same subsets of $`\omega`$ and different **families** of subsets of $`\omega`$.
 
+Passing from almost inclusion to the [quotient by finite differences](Idempotent_Ultrafilters/OrderQuotientExtension.lean#L68) gives exactly the same extension $`M`$. In $`N`$, every family of reals has a [measurable representative](Idempotent_Ultrafilters/RegularLebesgueMain.lean#L89) for the completed fair-coin measure. The representative has the prescribed trace on the reals of $`N`$ and lies between model-coded Borel bounds whose difference is null on the full Cantor space.
+
 Every free ultrafilter in $`M`$ lies above $`u`$ in the Rudin–Keisler order. For every free $`q`$ in $`M`$ there is a finite-to-one surjection $`g:\omega\to\omega`$ in $`N`$ with $`g_*q=u`$ ([`Collapse.least_over_reals`](Idempotent_Ultrafilters/LeastUltrafilter.lean#L97)).
 
 The [internal Tukey characterization](Idempotent_Ultrafilters/TukeyExtension.lean#L65) holds in $`M`$: an ultrafilter is Tukey below $`u`$ exactly when it is generated from principal ultrafilters by $`u`$-limits. Hence the classification conjecture for $`u`$ is equivalent to all free ultrafilters in $`M`$ having the same Tukey type. This does not settle either statement.
 
-**Proof sketch: why is there no free idempotent in $`M`$?** Identify a positive integer with the finite set of positions of its nonzero binary digits. A free idempotent in $`M`$ would give an [endpoint ideal](Idempotent_Ultrafilters/RawIdeal.lean#L24) in $`N`$. Modulo this ideal, testing the least occupied position against any $`C\subseteq\omega`$ in $`N`$ gives the same answer as testing the greatest position ([`Collapse.criterion_over_reals`](Idempotent_Ultrafilters/CollapseArrayCriterion.lean#L31)). From such an ideal, [`EndpointIdeal.arrays`](Idempotent_Ultrafilters/InternalIdealArrays.lean#L68) constructs a family of [solutions](Idempotent_Ultrafilters/Coherence.lean#L38) to [countable systems](Idempotent_Ultrafilters/Coherence.lean#L22) of tests. The family is [total](Idempotent_Ultrafilters/ArrayTotal.lean#L16): every permitted system in $`N`$ has a solution. It is [coherent](Idempotent_Ultrafilters/Coherence.lean#L65): opposite decisions on the same test can have only finitely many support points in common.
+**Proof sketch: why is there no free idempotent in $`M`$?** Identify a positive integer with the finite set of positions of its nonzero binary digits. If any such generic extension of $`N`$ contained a free idempotent, [one forcing name](Idempotent_Ultrafilters/ExactSelectiveName.lean#L57) would give a free idempotent in every such extension, with both binary endpoint images equal to the generic ultrafilter. This would give an [endpoint ideal](Idempotent_Ultrafilters/RawIdeal.lean#L24) in $`N`$. Modulo this ideal, testing the least occupied position against any $`C\subseteq\omega`$ in $`N`$ gives the same answer as testing the greatest position ([`Collapse.criterion_over_reals`](Idempotent_Ultrafilters/CollapseArrayCriterion.lean#L31)). From such an ideal, [`EndpointIdeal.arrays`](Idempotent_Ultrafilters/InternalIdealArrays.lean#L68) constructs a family of [solutions](Idempotent_Ultrafilters/Coherence.lean#L38) to [countable systems](Idempotent_Ultrafilters/Coherence.lean#L22) of tests. The family is [total](Idempotent_Ultrafilters/ArrayTotal.lean#L16): every permitted system in $`N`$ has a solution. It is [coherent](Idempotent_Ultrafilters/Coherence.lean#L65): opposite decisions on the same test can have only finitely many support points in common.
 
 The [exclusion proof](Idempotent_Ultrafilters/ArrayExclusion.lean#L27) obtains incompatible bounds for **the same probability measure**. Compact approximation and reflection give two closed sets of samples, one for each decision, whose union has measure strictly greater than $`1/2`$. The [upper bound](Idempotent_Ultrafilters/MassTagUpper.lean) is $`1/2`$. Thus no such family exists. This [proves the exclusion via arrays](Idempotent_Ultrafilters/CollapseArrayCriterion.lean#L51) with $`N=L(\mathbb R)^W`$ throughout.
+
+**How is the measure fixed?** The probability argument uses [well-founded trees with Borel labels](Idempotent_Ultrafilters/LawGroundEquivalence.lean#L78) to describe tests. The construction [produces a joint law](Idempotent_Ultrafilters/MassLedgerSupplyMain.lean) before enumerating the tests. For a constructible ground, the [transfer theorem](Idempotent_Ultrafilters/MassLedgerMain.lean) also allows a prescribed stationary law with ground-coded clopen probabilities, finite recurrence and agreement on duplicate terms. The full list and its [subterm-closed sublists](Idempotent_Ultrafilters/LawSublistingMain.lean) have the prescribed marginals, even when a test is repeated. At precision $`k`$, the same [finite truth tables](Idempotent_Ultrafilters/MassLedgerLocalLaw.lean#L56) have error probability less than $`2^{-k}`$ before and after enumeration.
 
 A [second proof](Idempotent_Ultrafilters/LawExtraCollapse.lean#L25) rules out the ideal in $`N`$ by passing to the possibly larger inner model of sets hereditarily definable from reals and ordinals in $`W`$. The [main construction](Idempotent_Ultrafilters/CollapseLeastExtension.lean#L16) uses the [exclusion over that inner model](Idempotent_Ultrafilters/StrongSeparation.lean#L27) and [transfers the exclusion](Idempotent_Ultrafilters/LeastRealModel.lean#L59) to the extension of $`N`$.
 
@@ -127,7 +133,7 @@ R\in V\otimes W
 \{i:\{j:(i,j)\in R\}\in W\}\in V.
 ```
 
-The first factor decides which sets of rows are large. We can use $`I=\omega^2`$ directly or code pairs by a fixed bijection with $`\omega`$ ([`Primary.reindex_iff`](Idempotent_Ultrafilters/PrimaryExtra.lean#L80)).
+The first factor decides which sets of rows are large. We can use $`I=\omega^2`$ directly or code pairs by a fixed bijection with $`\omega`$ ([`Primary.reindex_iff`](Idempotent_Ultrafilters/PrimaryExtra.lean#L80)). For example, [diagonal enumeration](Idempotent_Ultrafilters/TriangularPair.lean) orders pairs by their sum and then by the second coordinate. [Changing to this coding](Idempotent_Ultrafilters/TriangularProducts.lean#L41) preserves the exact quantifier prefix.
 
 | Statement | Lean declaration |
 | --- | --- |
@@ -195,9 +201,9 @@ The key step needs only a P-point: [`Kleene.Reducible.analytic_definition`](Idem
 
 For free $`v`$, generation by $`p`$-limits is [equivalent](Idempotent_Ultrafilters/KleeneReducible.lean#L460) to membership in the [least family](Idempotent_Ultrafilters/KleeneReducible.lean#L429) containing $`p`$ and closed under free Rudin–Keisler images and [ultrafilter sums](Idempotent_Ultrafilters/KleeneReducible.lean#L422). A sum along $`r`$ allows the inner factor of the ordered product $`r\otimes w`$ to vary with the row.
 
-**Blass’s closure conjecture** [Bla85, p. 38](https://doi.org/10.1007/BFb0076213) says that for selective $`p`$ the free ultrafilters Kleene reducible to $`p`$ are exactly the members of this family. [`Kleene.reducible_iff_closure`](Idempotent_Ultrafilters/KleeneConverse.lean#L199) proves it for every decoder that lists all programs. That the members of the family are Kleene reducible to $`p`$ is due to Blass (Lemmas 1 and 2 of his paper). The other inclusion is [`Kleene.reasonable_conjecture`](Idempotent_Ultrafilters/KleeneReducible.lean#L545), which holds for every decoder. This conjecture is distinct from the [one about generic extensions](#the-conjecture-about-generic-extensions).
+**Blass’s closure conjecture** [Bla85, p. 38](https://doi.org/10.1007/BFb0076213) says that for selective $`p`$ the free ultrafilters Kleene reducible to $`p`$ are exactly the members of this family. [`Kleene.reducible_iff_closure`](Idempotent_Ultrafilters/KleeneConverse.lean#L199) proves it for every decoder that lists all programs. Blass proved that the members of the family are Kleene reducible to $`p`$ [Bla85, Lemmas 1 and 2](https://doi.org/10.1007/BFb0076213). The other inclusion is [`Kleene.reasonable_conjecture`](Idempotent_Ultrafilters/KleeneReducible.lean#L545), which holds for every decoder. This conjecture is distinct from the [one about generic extensions](#the-conjecture-about-generic-extensions).
 
-For any fixed decoder, a P-point is Kleene reducible to a selective $`p`$ if and only if it is the image of $`p`$ under a permutation of $`\omega`$ ([`Kleene.ppoint_reducible_iff`](Idempotent_Ultrafilters/KleeneConverse.lean#L212)). Blass proves this for selective ultrafilters (Section 4 of his paper).
+For any fixed decoder, a P-point is Kleene reducible to a selective $`p`$ if and only if it is the image of $`p`$ under a permutation of $`\omega`$ ([`Kleene.ppoint_reducible_iff`](Idempotent_Ultrafilters/KleeneConverse.lean#L212)). Blass proved this for selective ultrafilters [Bla85, Section 4](https://doi.org/10.1007/BFb0076213).
 
 Kihara and Ng’s **gamified Katětov order** $`\le_{\mathrm{LT}}^{\mathrm{o}}`$ uses a partial continuous map, not necessarily a computable one [KN26, Definition 3.9][gamified]. See [Theorem 3.23](https://arxiv.org/pdf/2602.08138v2#page=16) for the characterization by well-founded iterations of Fubini powers. For **arbitrary ultrafilters** $`v,p`$, we have $`v\le_{\mathrm{LT}}^{\mathrm{o}}p`$ exactly when $`v`$ is generated from principal ultrafilters by taking $`p`$-limits ([`Selective.gamifiedKatetov_iff`](Idempotent_Ultrafilters/GamifiedKatetov.lean#L184)).
 
@@ -247,17 +253,19 @@ Each row asks whether the stated consequence follows from the freeness of $`U`$.
 | 5. Disagreement with coded trees uniformly in the height, **assuming** $`\mathsf{Truth}`$. | Yes | Yes | Yes |
 | 6. Disagreement with every valid coded satisfaction query, **without assuming** $`\mathsf{Truth}`$. | Yes | Yes | Yes |
 
-The search in row 1 need not return the least zero. For the result in $`\mathsf{RCA}_0^\omega`$ see [Kre12, Theorem 3][search].
+**How much is needed for search?** The search in row 1 need not return the least zero. In the three-sort and all-finite-type systems, [two clauses suffice](Idempotent_Ultrafilters/SearchBudgetEndpoints.lean): $`U`$ accepts either $`X`$ or its complement, and each accepted $`X`$ has arbitrarily large zeros. The [restricted proof](Idempotent_Ultrafilters/SearchBudgetKernel.lean#L145) uses numerical equality and quantifier-free induction, without extensionality. The [two calculi](Idempotent_Ultrafilters/SearchBudgetNative.lean) each supply the one required instance of quantifier-free choice. For the result in $`\mathsf{RCA}_0^\omega`$ see [Kre12, Theorem 3][search].
 
-**Fixed versus variable height.** An internal node of a tree instructs us to take a countable union or intersection. A leaf makes a finite test of the input. In row 3 there is a separate assertion for each externally fixed $`k\in\omega`$. In row 5 a single sentence quantifies over the height, which may be nonstandard in a model. The [compiler](Idempotent_Ultrafilters/ArithmeticFullCompile.lean) turns each fixed arithmetic formula into a tree of fixed height. Its label function is primitive recursive relative to the parameters and does not depend on the input being tested.
+**Fixed versus variable height.** An internal node of a tree instructs us to take a countable union or intersection. A leaf makes a finite test of the input. In row 3 there is a separate assertion for each externally fixed $`k\in\omega`$. In row 5 a single sentence quantifies over the height, which may be nonstandard in a model. The [compiler](Idempotent_Ultrafilters/ArithmeticFullCompile.lean) turns each fixed arithmetic formula into a tree of fixed height. Its label function is primitive recursive relative to the parameters and does not depend on the input being tested. This works for [nested primitive recursive programs of any finite arity](Idempotent_Ultrafilters/ArityCompileFull.lean#L56), including arity zero. The same height and label term work on the full binary space and in the [three-sort](Idempotent_Ultrafilters/AritySchemeComparison.lean#L86) and [all-finite-type](Idempotent_Ultrafilters/AritySchemeComparison.lean#L101) derivations.
 
 A “No” in rows 2 and 3 means that [some instance is not derivable](Idempotent_Ultrafilters/FcCalibration.lean#L81). In the [degree-two countermodel](Idempotent_Ultrafilters/FcTypes.lean#L46) the numbers are standard and the type $`1`$ objects are exactly the total recursive functions. On binary inputs in this model the same free ultrafilter functional is defined by a [parameter-free arithmetic formula](Idempotent_Ultrafilters/FcArithmetic.lean#L84) and by a [fixed-height tree with a primitive recursive label function](Idempotent_Ultrafilters/FcFullTreeCodes.lean#L83).
 
 **Truth versus a query about truth.** The arithmetic language has $`0`$, successor, $`+`$, $`\times`$, $`=`$, $`<`$ and a unary predicate $`P`$, with $`\neg,\land,\exists`$. A satisfaction set obeys Tarski’s clauses with $`P(n)`$ interpreted as $`B(n)=0`$ for the oracle $`B`$. A [valid code](Idempotent_Ultrafilters/SatReading.lean#L16) pairs a formula with an assignment in canonical form: [restricting it to the free variables](Idempotent_Ultrafilters/SatClip.lean#L14) leaves it unchanged.
 
-[Row 6](Idempotent_Ultrafilters/SatSentences.lean#L38) restricts the query to valid codes. The [predicate](Idempotent_Ultrafilters/SatReading.lean#L21) asks whether *some* satisfaction set for $`B\oplus X`$ answers the given formula and assignment positively. The join uses $`B`$ at even positions and $`X`$ at odd positions. If there is no such satisfaction set, the predicate is false. Thus disagreement does not require the existence of satisfaction sets for all oracles.
+[Row 6](Idempotent_Ultrafilters/SatSentences.lean#L38) restricts the query to valid codes. The [predicate](Idempotent_Ultrafilters/SatReading.lean#L21) asks whether *some* satisfaction set for $`B\oplus X`$ answers the given formula and assignment positively. The [binary join](Idempotent_Ultrafilters/BinaryJoin.lean#L15) records membership in the zero set of $`B`$ at even positions and in the zero set of $`X`$ at odd positions. If there is no such satisfaction set, the predicate is false. Thus disagreement does not require the existence of satisfaction sets for all oracles.
 
-**Two-sorted calibration.** The [equivalence](Idempotent_Ultrafilters/SecondRecursionClosed.lean#L16) of $`\mathsf{Truth}`$ and the existence of the [$`\omega`$-jump](Idempotent_Ultrafilters/SecondSentences.lean#L104) for every oracle is proved over a two-sorted base with [$`\Sigma^0_1`$ induction and $`\Delta^0_1`$ comprehension](Idempotent_Ultrafilters/SecondAxioms.lean#L37) and a finite list of primitive recursive equations closed under dependencies. Induction uses a single existential number quantifier over a quantifier-free matrix; comprehension uses two complementary predicates of this form. Column $`0`$ of the jump sequence is the oracle, and each successive column is the Turing jump of its predecessor.
+**How rows 5 and 6 are related.** Assuming $`\mathsf{Truth}`$, [one primitive recursive function](Idempotent_Ultrafilters/WeakTree.lean#L15) sends each height to a valid query. For each tree, a single real codes its labels for all heights and all inputs. This reduction is proved [in all three systems](Idempotent_Ultrafilters/WeakModelsTreeProof.lean). For each parameter, [a single satisfaction table](Idempotent_Ultrafilters/WeakBaireMain.lean#L43) suffices to read off the positive and negative open sets and the dense requirements for all queries. The selector is fixed before the parameter is chosen.
+
+**Two-sorted calibration.** The [equivalence](Idempotent_Ultrafilters/SecondRecursionClosed.lean#L16) of $`\mathsf{Truth}`$ and the existence of the [$`\omega`$-jump](Idempotent_Ultrafilters/SecondSentences.lean#L104) for every oracle is proved over a two-sorted base with [$`\Sigma^0_1`$ induction and $`\Delta^0_1`$ comprehension](Idempotent_Ultrafilters/SecondAxioms.lean#L37) and a finite list of primitive recursive equations closed under dependencies. Induction uses a single existential number quantifier over a quantifier-free matrix; comprehension uses two complementary predicates of this form. Column $`0`$ of the jump sequence is the oracle, and each successive column is the Turing jump of its predecessor. The [translations between machine codes](Idempotent_Ultrafilters/SecondBridgeClosed.lean) cover diagonal halting, halting on input zero and halting on a coded pair of input and program index. The [standard interpretations](Idempotent_Ultrafilters/SecondBridgeStandard.lean) identify the latter two conventions at every index.
 
 ## Examples
 
@@ -314,7 +322,7 @@ In the table, names are relative to `Idempotent_Ultrafilters`. In the last four 
 
 ## Build and verify
 
-With Git and elan installed, run these commands from the repository root.
+The repository contains the definitions, proofs and verification scripts. The only direct package dependency is [mathlib](lakefile.toml). The [Lake manifest](lake-manifest.json) pins its revision and all transitive dependencies. With Git and elan installed, run the following from the repository root. The first command fetches the mathlib build cache.
 
 ```sh
 lake exe cache get
@@ -323,9 +331,28 @@ lake env lean -DwarningAsError=true Verify.lean
 lake env lean -DwarningAsError=true --run Replay.lean
 ```
 
-The [toolchain](lean-toolchain) and [mathlib revision](lakefile.toml) are pinned. [Verify.lean](Verify.lean) audits the axiom dependencies of the imported library theorems and prints individual reports for selected declarations. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](Replay.lean) replays the compiled declarations in Lean’s kernel, starting from the external dependencies. Compiler-generated implementation helpers are excluded; no theorem may be excluded.
+Verification with the [pinned Lean 4.36.0 toolchain](lean-toolchain):
 
-Use `import Idempotent_Ultrafilters` and `open Idempotent_Ultrafilters`. See [Results and hypotheses](RESULTS.md) for the individual constructions and their dependencies.
+| Check | Result |
+| --- | --- |
+| [Library build](Idempotent_Ultrafilters.lean) | All 2,307 library modules built with warnings treated as errors. |
+| [Axiom audit](Verify.lean) | 17,534 declarations checked. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. |
+| [Kernel replay](Replay.lean) | 31,828 constants checked. Only 364 compiler-generated helpers were excluded; no theorem was skipped. |
+
+The audit checks the axiom dependencies of every library theorem and prints individual reports for selected declarations. Replay starts with only the external imports and checks the compiled library declarations again using Lean’s own kernel. It rejects local axioms. The counts differ because replay also checks definitions and other non-theorem declarations.
+
+To use the library, import [`Idempotent_Ultrafilters`](Idempotent_Ultrafilters.lean). For example:
+
+```lean
+import Idempotent_Ultrafilters
+
+open Idempotent_Ultrafilters
+
+#check simultaneous_avoidance
+#check Kleene.reducible_iff_generated
+#check Universe.not_provable_any
+#check Universe.independent_any
+```
 
 ## References
 

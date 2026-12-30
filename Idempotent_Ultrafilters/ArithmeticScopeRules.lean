@@ -23,11 +23,11 @@ theorem DefFn.binary {f g : C.Num → C.Num} {u : ℕ → ℕ → ℕ}
 
 namespace Scope
 
-variable {ι : Type} {A : ι → C.Num → Prop}
+variable {indexed : Bool} {C : Frame indexed} {ι : Type} {A : ι → C.Num → Prop}
 
 /-- Fixed syntax simultaneous in all external inputs i, with access to i
 only via the given oracle, and to an arbitrary preceding row. -/
-def Turn (C : Frame) (A : ι → C.Num → Prop)
+def Turn (C : Frame indexed) (A : ι → C.Num → Prop)
     (P : ι → (C.Num → Prop) → C.Num → Prop) : Prop :=
   ∃ p : Internal.Truth.Expr, ∀ i Y z, C.run (A i) Y p z ↔ P i Y z
 

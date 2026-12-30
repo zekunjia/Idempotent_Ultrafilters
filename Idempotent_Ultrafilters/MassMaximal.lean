@@ -101,20 +101,23 @@ end PartialLaw
 
 open PartialLaw
 
-/-- A partial law maximal for simultaneous extension of the label set
-and preservation of all active readings. -/
-theorem maximal (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
+/-- Start the maximality argument above a prescribed partial law.
+The cone is internal because extension compares coded weights only
+on the smaller active algebra. -/
+theorem maximal_above (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
     {Good : V → (V → ℝ) → Prop}
     (defn : ∀ {k : ℕ} {b c : Env k → V}, Term M b → Term M c →
       Definable M fun v => Good (b v) (tableWeight (world M H) (c v)))
     (transfer : ∀ B ∈ M, B ⊆ H → ∀ w v, Charge M (world M H) w → Charge M (world M H) v →
       (∀ E ∈ M, v E = w E) → Good B w → Good B v)
-    (base : ∃ w, Charge M (world M H) w ∧ Good ∅ w)
+    {S : V} {u : V → ℝ} (ms : S ∈ M) (ss : S ⊆ H)
+    (hu : Charge M (world M H) u) (seed : Good S u)
     (close : ∀ B ∈ M, B ⊆ H → ∀ w, Charge M (world M H) w →
       (∀ F, FiniteV F → F ⊆ B → ∃ A ∈ M, F ⊆ A ∧ A ⊆ B ∧
         ∃ v, Charge M (world M H) v ∧ Good A v ∧ ∀ E ∈ active M H A, w E = v E) →
       Good B w) :
-    ∃ B ∈ M, B ⊆ H ∧ ∃ w, Charge M (world M H) w ∧ Good B w ∧
+    ∃ B ∈ M, S ⊆ B ∧ B ⊆ H ∧ ∃ w, Charge M (world M H) w ∧ Good B w ∧
+      (∀ E ∈ active M H S, w E = u E) ∧
       ∀ D ∈ M, B ⊆ D → D ⊆ H → ∀ v, Charge M (world M H) v → Good D v →
         (∀ E ∈ active M H B, v E = w E) → D ⊆ B := by
   have mx := world_mem h mh
@@ -137,10 +140,6 @@ theorem maximal (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
     refine ⟨ZFSet.pair B c,(et _).mpr ⟨_,mem_internalPower.mpr ⟨mb,sb⟩,_,ec,ok,rfl⟩,?_⟩
     rw [leftPart_pair,rightPart_pair]
     exact ⟨rfl,eq⟩
-  have ne : ∃ p, p ∈ T := by
-    obtain ⟨w,hw,g⟩ := base
-    obtain ⟨p,ep,_⟩ := pack ∅ h.empty (ZFSet.empty_subset H) w hw g
-    exact ⟨p,ep⟩
   have upper (C) (mc : C ∈ M) (sub : C ⊆ T) (nc : ∃ p, p ∈ C)
       (chain : ∀ p ∈ C, ∀ q ∈ C, Extends M H p q ∨ Extends M H q p) :
       ∃ q ∈ T, ∀ p ∈ C, Extends M H p q := by
@@ -170,10 +169,22 @@ theorem maximal (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
     refine ⟨q,eq,fun p ep => ⟨by rw [bq]; exact into p ep,?_⟩⟩
     intro E e
     exact (equal E (mem_cylinder.mp (mem_supported.mp e).1).1).trans (agree p ep E e)
-  obtain ⟨p,ep,maxP⟩ := rel_max h hc mt ne (R := Extends M H)
-    (extends_def h mh) (fun p _ => self p) (fun _ _ _ _ _ _ => compose) upper
+  obtain ⟨s,es,bs,prices⟩ := pack S ms ss u hu seed
+  obtain ⟨U,mu,eu⟩ := (extends_def h mh (Term.param (h.transitive mt es))
+    (first M 0)).separate h mt
+  have ne : ∃ p, p ∈ U := ⟨s,(eu _).mpr ⟨es,self s⟩⟩
+  obtain ⟨p,inU,maxP⟩ := rel_max h hc mu ne (R := Extends M H)
+    (extends_def h mh) (fun p _ => self p) (fun _ _ _ _ _ _ => compose) (by
+      intro C mc sub nc chain
+      have through (x) (hx : x ∈ C) := (eu x).mp (sub hx)
+      obtain ⟨q,eq,up⟩ := upper C mc (fun x hx => (through x hx).1) nc chain
+      obtain ⟨x,hx⟩ := nc
+      exact ⟨q,(eu q).mpr ⟨eq,compose (through x hx).2 (up x hx)⟩,up⟩)
+  obtain ⟨ep,sp⟩ := (eu p).mp inU
   obtain ⟨mb,sb,hw,g⟩ := unpack p ep
-  refine ⟨_,mb,sb,_,hw,g,?_⟩
+  refine ⟨_,mb,by rw [← bs]; exact sp.1,sb,_,hw,g,?_,?_⟩
+  · intro E e
+    exact (sp.2 E (by rw [bs]; exact e)).trans (prices E (h.transitive (active_alg h mh ms).family e))
   intro D md inc sd v hv gv agree
   obtain ⟨q,eq,dq,equal⟩ := pack D md sd v hv gv
   have pq : Extends M H p q := by
@@ -181,6 +192,27 @@ theorem maximal (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
     intro E e
     exact (equal E (mem_cylinder.mp (mem_supported.mp e).1).1).trans (agree E e)
   rw [← dq]
-  exact (maxP q eq pq).1
+  exact (maxP q ((eu q).mpr ⟨eq,compose sp pq⟩) pq).1
+
+/-- A partial law maximal for simultaneous extension of the label set
+and preservation of all active readings. -/
+theorem maximal (h : TransitiveZF M) (hc : InternalChoice M) (mh : H ∈ M)
+    {Good : V → (V → ℝ) → Prop}
+    (defn : ∀ {k : ℕ} {b c : Env k → V}, Term M b → Term M c →
+      Definable M fun v => Good (b v) (tableWeight (world M H) (c v)))
+    (transfer : ∀ B ∈ M, B ⊆ H → ∀ w v, Charge M (world M H) w → Charge M (world M H) v →
+      (∀ E ∈ M, v E = w E) → Good B w → Good B v)
+    (base : ∃ w, Charge M (world M H) w ∧ Good ∅ w)
+    (close : ∀ B ∈ M, B ⊆ H → ∀ w, Charge M (world M H) w →
+      (∀ F, FiniteV F → F ⊆ B → ∃ A ∈ M, F ⊆ A ∧ A ⊆ B ∧
+        ∃ v, Charge M (world M H) v ∧ Good A v ∧ ∀ E ∈ active M H A, w E = v E) →
+      Good B w) :
+    ∃ B ∈ M, B ⊆ H ∧ ∃ w, Charge M (world M H) w ∧ Good B w ∧
+      ∀ D ∈ M, B ⊆ D → D ⊆ H → ∀ v, Charge M (world M H) v → Good D v →
+        (∀ E ∈ active M H B, v E = w E) → D ⊆ B := by
+  obtain ⟨u,hu,seed⟩ := base
+  obtain ⟨B,mb,_,sb,w,hw,g,_,best⟩ :=
+    maximal_above h hc mh defn transfer h.empty (ZFSet.empty_subset H) hu seed close
+  exact ⟨B,mb,sb,w,hw,g,best⟩
 
 end Idempotent_Ultrafilters.Universe.Mass

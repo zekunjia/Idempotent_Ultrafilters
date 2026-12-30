@@ -41,32 +41,41 @@ def graph : Internal.Truth.Term → ℕ → ℕ
   | .right a, j => quant (j+2) (quant (j+3) (both (graph a (j+1))
       (pairing (j+3) (j+1) (j+2))))
 
-variable {C : Frame} {A : C.Num → Prop} {T : C.Real}
+class ExactNumerals {indexed : Bool} (C : Frame indexed) : Prop where
+  unary : ∀ {f : ℕ → ℕ} (p : Primrec f) (n : ℕ), C.unary p (C.numeral n) = C.numeral (f n)
+  binary : ∀ {f : ℕ → ℕ → ℕ} (p : Primrec₂ f) (m n : ℕ),
+    C.binary p (C.numeral m) (C.numeral n) = C.numeral (f m n)
 
-theorem tvLit (C : Frame) (s : C.Num) (n : ℕ) :
+instance (C : Frame) : ExactNumerals C where
+  unary := C.unary_numeral
+  binary := C.binary_numeral
+
+variable {indexed : Bool} {C : Frame indexed} [C.SyntaxLaws] [ExactNumerals C] {A : C.Num → Prop} {T : C.Real}
+
+theorem tvLit (C : Frame indexed) [C.SyntaxLaws] [ExactNumerals C] (s : C.Num) (n : ℕ) :
     C.tv s (C.numeral (literal n)) = C.numeral n := by
   induction n with
   | zero => exact C.tv_zero s
   | succ i ih =>
-    rw [literal, ← C.unary_numeral succ_pr, C.tv_succ, ih]; rfl
+    rw [literal, ← ExactNumerals.unary (C := C) succ_pr, C.tv_succ, ih]; rfl
 
-theorem tvVar (C : Frame) (s : C.Num) (i : ℕ) :
+theorem tvVar (C : Frame indexed) [C.SyntaxLaws] [ExactNumerals C] (s : C.Num) (i : ℕ) :
     C.tv s (C.numeral (var i)) = C.slot i s := by
-  rw [← C.unary_numeral var_pr, C.tv_var]; rfl
+  rw [← ExactNumerals.unary (C := C) var_pr, C.tv_var]; rfl
 
-theorem tvAdd (C : Frame) (s : C.Num) (t u : ℕ) :
+theorem tvAdd (C : Frame indexed) [C.SyntaxLaws] [ExactNumerals C] (s : C.Num) (t u : ℕ) :
     C.tv s (C.numeral (add t u)) = C.binary Primrec.nat_add
       (C.tv s (C.numeral t)) (C.tv s (C.numeral u)) := by
-  rw [← C.binary_numeral add_pr, C.tv_add]
+  rw [← ExactNumerals.binary (C := C) add_pr, C.tv_add]
 
-theorem tvMul (C : Frame) (s : C.Num) (t u : ℕ) :
+theorem tvMul (C : Frame indexed) [C.SyntaxLaws] [ExactNumerals C] (s : C.Num) (t u : ℕ) :
     C.tv s (C.numeral (mul t u)) = C.binary Primrec.nat_mul
       (C.tv s (C.numeral t)) (C.tv s (C.numeral u)) := by
-  rw [← C.binary_numeral mul_pr, C.tv_mul]
+  rw [← ExactNumerals.binary (C := C) mul_pr, C.tv_mul]
 
-theorem pairNum (C : Frame) (i j : ℕ) :
+theorem pairNum (C : Frame indexed) [C.SyntaxLaws] [ExactNumerals C] (i j : ℕ) :
     C.numeral (Nat.pair i j) = C.pair (C.numeral i) (C.numeral j) :=
-  (C.binary_numeral Primrec₂.natPair i j).symm
+  (ExactNumerals.binary (C := C) Primrec₂.natPair i j).symm
 
 theorem evalEq (h : C.Clauses A T) (s : C.Num) (t u : ℕ) :
     C.satAt T (C.numeral (eqn t u)) s ↔ C.tv s (C.numeral t) = C.tv s (C.numeral u) := by
@@ -94,9 +103,12 @@ theorem evalQuant (h : C.Clauses A T) (s : C.Num) (i p : ℕ) :
 theorem evalPair (h : C.Clauses A T) (s : C.Num) (i j k : ℕ) :
     C.satAt T (C.numeral (pairing i j k)) s ↔ C.pair (C.slot i s) (C.slot j s) = C.slot k s := by
   simp only [pairing,evalBoth h,evalNeg h,evalLess h,evalEq h,tvAdd,tvMul,tvVar]
-  exact RelFormula.transfer3 Tables.pairGraphTest
-    (fun a b c => Tables.standard_syntaxTests Tables.pairGraphTest
-      (by simp [Tables.syntaxTests]) a b c 0) C (C.slot i s) (C.slot j s) (C.slot k s)
+  cases indexed with
+  | false => exact C.syntaxRules.pairGraph (C.slot i s) (C.slot j s) (C.slot k s) C.zero
+  | true =>
+    exact RelFormula.transfer3 Tables.pairGraphTest
+      (fun a b c => Tables.standard_syntaxTests Tables.pairGraphTest
+        (by simp [Tables.syntaxTests]) a b c 0) C (C.slot i s) (C.slot j s) (C.slot k s)
 
 theorem evalGraph (h : C.Clauses A T) (t : Internal.Truth.Term) (j : ℕ) (s : C.Num) :
     C.satAt T (C.numeral (graph t j)) s ↔ C.value t (C.slot 0 s) = C.slot (j+1) s := by

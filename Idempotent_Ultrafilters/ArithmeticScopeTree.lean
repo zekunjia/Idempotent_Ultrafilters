@@ -15,30 +15,46 @@ namespace Idempotent_Ultrafilters.Higher.Lambda.Henkin.Frame.Scope
 
 open VarTree
 
-structure Data (C : Frame) where
+variable {indexed : Bool}
+
+class Symbols (C : Frame indexed) : Prop where
+  successor : C.DefFn C.succ
+  unary : ∀ {f : ℕ → ℕ} (p : Primrec f), C.DefFn (C.unary p)
+  binary : ∀ {f g : C.Num → C.Num} {u : ℕ → ℕ → ℕ},
+    C.DefFn f → C.DefFn g → ∀ r : Primrec₂ u, C.DefFn fun z => C.binary r (f z) (g z)
+  even : ∀ B X n, C.mixed B X (C.binary Primrec.nat_add n n) ↔ C.read B n = C.zero
+
+instance (C : Frame) : Symbols C where
+  successor := DefFn.succ C
+  unary := DefFn.primrec C
+  binary := DefFn.binary
+  even := C.mixed_even
+
+structure Data (C : Frame indexed) where
   c : C.Real
   B : C.Real
   X : C.Real
   graph : ∀ z, C.read B z = C.zero ↔ C.read c (C.left z) = C.right z
   bits : C.Bits X
 
-variable {C : Frame}
+variable {C : Frame indexed} [Symbols C] [C.Odd]
 
 def oracle (d : Data C) := C.mixed d.B d.X
 
 variable {f g : C.Num → C.Num}
 
+omit [C.Odd] in
 theorem read_label (a : C.DefFn f) (b : C.DefFn g) :
     Turn C oracle (fun d _ z => C.read d.c (f z) = g z) := by
   have w := a.pair b
-  apply (Turn.probe (A := oracle) (w.binary w Primrec.nat_add)).congr
+  apply (Turn.probe (A := oracle) (Symbols.binary w w Primrec.nat_add)).congr
   intro d Y z
-  simp [oracle,d.graph]
+  simp [oracle,Symbols.even,d.graph]
 
 theorem read_bit (a : C.DefFn f) (b : C.DefFn g) :
     Turn C oracle (fun d _ z => C.read d.X (f z) = C.bit (g z) (f z)) := by
-  have w := Turn.probe (A := oracle) ((DefFn.succ C).comp (a.binary a Primrec.nat_add))
-  apply (w.iff (.pure ((b.binary a Word.bit_pr).eq (DefFn.zero C)))).congr
+  have w := Turn.probe (A := oracle) ((Symbols.successor (C := C)).comp (Symbols.binary a a Primrec.nat_add))
+  apply (w.iff (.pure ((Symbols.binary b a Word.bit_pr).eq (DefFn.zero C)))).congr
   intro d Y z
   simp only [oracle,mixed_odd]
   exact ⟨bits_eq (d.bits _) (C.bit_le _ _),fun e => by rw [e]; rfl⟩
@@ -48,7 +64,7 @@ theorem along (a : C.DefFn f) :
   unfold Along
   apply Turn.all
   have w := a.comp (DefFn.left C)
-  exact (Turn.pure ((DefFn.right C).lt ((DefFn.primrec C Word.length_pr).comp w))).imp
+  exact (Turn.pure ((DefFn.right C).lt ((Symbols.unary (C := C) Word.length_pr).comp w))).imp
     (read_bit (DefFn.right C) w)
 
 theorem listed (a : C.DefFn f) : Turn C oracle (fun d _ z =>
@@ -56,8 +72,8 @@ theorem listed (a : C.DefFn f) : Turn C oracle (fun d _ z =>
       C.Along (C.binary FixedTree.entry_pr (f z) j) d.X) := by
   apply Turn.ex
   have w := a.comp (DefFn.left C)
-  exact (Turn.pure ((DefFn.right C).lt ((DefFn.primrec C FixedTree.size_pr).comp w))).and
-    (along (w.binary (DefFn.right C) FixedTree.entry_pr))
+  exact (Turn.pure ((DefFn.right C).lt ((Symbols.unary (C := C) FixedTree.size_pr).comp w))).and
+    (along (Symbols.binary w (DefFn.right C) FixedTree.entry_pr))
 
 theorem leaf : Turn C oracle (fun d _ z => leaves d.c z d.X) := by
   have a := Turn.ex (R := fun (d : Data C) _ z w => C.read d.c z = w ∧
@@ -65,9 +81,10 @@ theorem leaf : Turn C oracle (fun d _ z => leaves d.c z d.X) := by
     ((read_label (DefFn.left C) (DefFn.right C)).and (listed (DefFn.right C)))
   exact a.congr fun _ _ _ => by simp [leaves]
 
+omit [C.Odd] in
 theorem node : Turn C oracle (fun d Y z => (op d.c).eval Y z) := by
   have branch := Turn.prev (A := oracle)
-    ((DefFn.left C).binary (DefFn.right C) FixedTree.child_pr)
+    (Symbols.binary (DefFn.left C) (DefFn.right C) FixedTree.child_pr)
   have e := Turn.ex (R := fun _ Y z i => Y (C.binary FixedTree.child_pr z i)) branch
   have u := Turn.all (R := fun _ Y z i => Y (C.binary FixedTree.child_pr z i)) branch
   have v := read_label (DefFn.id C) (DefFn.zero C)
@@ -90,7 +107,7 @@ theorem query_address (C : Frame) (p q : Truth.Expr) (i : C.Num) :
   exact ((a.unary (query_pr p q)).eq
     (b.binary (b.binary (z.put z z) SatLang.clip_pr) Primrec₂.natPair)).valid fun _ => rfl
 
-theorem graph_real (C : Frame) (c : C.Real) :
+theorem graph_real (C : Frame indexed) (c : C.Real) :
     ∃ B, C.Bits B ∧ ∀ z, C.read B z = C.zero ↔ C.read c (C.left z) = C.right z :=
   Numeric.bits (Numeric.eq (Poly.read c Poly.last.left) Poly.last.right)
 
