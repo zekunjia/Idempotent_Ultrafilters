@@ -44,7 +44,7 @@ theorem read_witness {P : V} {u : ℕ → ℕ} (d : Book N H B w P)
 
 open Collapse
 
-theorem reflect (e : InaccessibleCut M D K) (h : TransitiveZF M)
+theorem reflect_checks (e : InaccessibleCut M D K) (h : TransitiveZF M)
     (hc : InternalChoice M) (hg : (site h e.height).GroundGeneric G)
     (r : BranchReflection N v R) (m : Intermediate e h G N)
     (sub : N ⊆ (site h e.height).ext G) (free : Mixed.FreeOn (reals N) v)
@@ -53,7 +53,8 @@ theorem reflect (e : InaccessibleCut M D K) (h : TransitiveZF M)
     (ms : omegaGraph s ∈ (site h e.height).ext G) (hs : ∀ i, s i ∈ B)
     (ha : A ∈ reals ((site h e.height).ext G))
     (hx : X ∈ reals ((site h e.height).ext G)) (sx : X ⊆ R) (xi : X.Infinite) :
-    ∃ u, MapCode ((site h e.height).ext G) u ∧ Witness N H B w s A X u := by
+    ∃ P, Book N H B w P ∧ ∃ u, MapCode ((site h e.height).ext G) u ∧
+      ∀ n, check (masks N) P n X (mark s A) u := by
   obtain ⟨P,d⟩ := book_exists m.zf mh mb hw
   have zf := (site h e.height).generic_extension h hg
   have mu : ZFSet.prod B ZFSet.omega ∈ N :=
@@ -77,6 +78,19 @@ theorem reflect (e : InaccessibleCut M D K) (h : TransitiveZF M)
     (check_coded zf (sub (masks_mem m.zf)) (sub d.inside))
     (fun Y hy t mt a _ => ground m.zf mb good d hy (free.subset hy) mt (side t a))
     hx sx xi (mark_mem zf ms ha) ut (fun _ => trivial)
-  exact ⟨u,mu',read_witness d ok⟩
+  exact ⟨P,d,u,mu',ok⟩
+
+theorem reflect (e : InaccessibleCut M D K) (h : TransitiveZF M)
+    (hc : InternalChoice M) (hg : (site h e.height).GroundGeneric G)
+    (r : BranchReflection N v R) (m : Intermediate e h G N)
+    (sub : N ⊆ (site h e.height).ext G) (free : Mixed.FreeOn (reals N) v)
+    (mh : H ∈ N) (mb : B ∈ N) (hw : Charge N (world N H) w)
+    (good : Good N H (family v) B w)
+    (ms : omegaGraph s ∈ (site h e.height).ext G) (hs : ∀ i, s i ∈ B)
+    (ha : A ∈ reals ((site h e.height).ext G))
+    (hx : X ∈ reals ((site h e.height).ext G)) (sx : X ⊆ R) (xi : X.Infinite) :
+    ∃ u, MapCode ((site h e.height).ext G) u ∧ Witness N H B w s A X u := by
+  obtain ⟨_,d,u,mu,ok⟩ := reflect_checks e h hc hg r m sub free mh mb hw good ms hs ha hx sx xi
+  exact ⟨u,mu,read_witness d ok⟩
 
 end Idempotent_Ultrafilters.Universe.Mass.FiniteSearch

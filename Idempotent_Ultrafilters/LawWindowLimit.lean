@@ -16,8 +16,8 @@ variable {T : Tests} {ν : ProbabilityMeasure Sample} {X : Set ℕ}
 
 set_option synthInstance.maxSize 512
 
-private theorem lower_bound {P : ℕ → Joint Decorated Decorated}
-    {l : Filter ℕ} [l.NeBot] {π : Joint Decorated Decorated}
+private theorem lower_bound {ι : Type*} {P : ι → Joint Decorated Decorated}
+    {l : Filter ι} [l.NeBot] {π : Joint Decorated Decorated}
     (hlt : Tendsto P l (𝓝 π)) {S : Set (Decorated × Decorated)} (hs : IsClosed S)
     {b : ℝ} (hb : ∀ᶠ i in l, b ≤ (P i).toMeasure.real S) :
     b ≤ π.toMeasure.real S := by
@@ -84,17 +84,20 @@ def PartialPairs (ρ : ProbabilityMeasure Decorated) (A : Mask) (X : Set ℕ)
     (∀ i, c i < n → ∀ᵐ z ∂π.toMeasure, z ∈ atMask A i) ∧
     ∀ k < n, 1 - 1 / ((k : ℝ) + 1) ≤ π.toMeasure.real (demand X k (u k))
 
-theorem PartialPairs.glue {ρ : ProbabilityMeasure Decorated} (h : PartialPairs ρ A X c u) :
-    ∃ π, Fulfilled ρ A X u π := by
-  choose P left right xor_mass chance using h
-  obtain ⟨l,π,hl,le,hπ⟩ := limit_law P
-  have lπ : π.map Prod.fst = ρ := extends_limit hπ (Eventually.of_forall
-    fun n => left n)
+theorem Fulfilled.limit {ι : Type*} {l : Filter ι} [l.NeBot]
+    {P : ι → Joint Decorated Decorated} {π : Joint Decorated Decorated}
+    {ρ : ProbabilityMeasure Decorated} (hπ : Tendsto P l (𝓝 π))
+    (left : ∀ᶠ n in l, (P n).map Prod.fst = ρ)
+    (right : ∀ᶠ n in l, (P n).map Prod.snd = ρ)
+    (xor_mass : ∀ i, ∀ᶠ n in l, ∀ᵐ z ∂(P n).toMeasure, z ∈ atMask A i)
+    (chance : ∀ k : ℕ, ∀ᶠ n in l,
+      1 - 1 / ((k : ℝ) + 1) ≤ (P n).toMeasure.real (demand X k (u k))) :
+    Fulfilled ρ A X u π := by
+  have lπ : π.map Prod.fst = ρ := extends_limit hπ left
   have rπ : π.map Prod.snd = ρ :=
     tendsto_nhds_unique
       (ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous P π hπ continuous_snd)
-      (tendsto_const_nhds.congr' (Eventually.of_forall fun n =>
-        (right n).symm))
+      (tendsto_const_nhds.congr' (right.mono fun _ e => e.symm))
   have masks (i : Word) : ∀ᵐ z ∂π.toMeasure, z ∈ atMask A i := by
     have bad : (π : Measure (Decorated × Decorated)).real (atMask A i)ᶜ ≤ 0 := by
       rw [measureReal_compl (closed_atMask _ _).measurableSet]
@@ -102,22 +105,30 @@ theorem PartialPairs.glue {ρ : ProbabilityMeasure Decorated} (h : PartialPairs 
       rw [ht]
       apply sub_nonpos.mpr
       apply lower_bound hπ (closed_atMask _ _)
-      filter_upwards [(eventually_gt_atTop (c i)).filter_mono le] with n hn
-      have event := xor_mass n i hn
+      filter_upwards [xor_mass i] with n event
       have he := measure_of_measure_compl_eq_zero (μ := (P n).toMeasure)
         (s := atMask A i) (ae_iff.mp event)
       rw [measureReal_def,he,measure_univ]
       simp
     exact ae_iff.mpr ((measureReal_eq_zero_iff).mp (le_antisymm bad measureReal_nonneg))
-  refine ⟨π,lπ,rπ,masks,fun k => ?_⟩
+  refine ⟨lπ,rπ,masks,fun k => ?_⟩
   apply lower_bound hπ (closed_demand _ _ _)
-  filter_upwards [(eventually_gt_atTop k).filter_mono le] with n hn
-  exact chance n k hn
+  exact chance k
 
-theorem Fulfilled.coupled {π : Joint Decorated Decorated}
+theorem PartialPairs.glue {ρ : ProbabilityMeasure Decorated} (h : PartialPairs ρ A X c u) :
+    ∃ π, Fulfilled ρ A X u π := by
+  choose P left right xor_mass chance using h
+  obtain ⟨l,π,hl,le,hπ⟩ := limit_law P
+  exact ⟨π,Fulfilled.limit hπ (.of_forall left) (.of_forall right)
+    (fun i => ((eventually_gt_atTop (c i)).filter_mono le).mono fun n hn => xor_mass n i hn)
+    (fun k => ((eventually_gt_atTop k).filter_mono le).mono fun n hn => chance n k hn)⟩
+
+theorem Fulfilled.project {π : Joint Decorated Decorated}
     (h : Fulfilled (ν.map (decorate T)) A X u π)
     (ht : ∀ i n, Measurable (fun s => T i s n)) :
-    Coupled ν.val (Paired T A X) := by
+    (π.map forget).toMeasure.map Prod.fst = ν.val ∧
+    (π.map forget).toMeasure.map Prod.snd = ν.val ∧
+    ∀ᵐ z ∂(π.map forget).toMeasure, Paired T A X z.1 z.2 := by
   obtain ⟨lπ,rπ,masks,chance⟩ := h
   let f := liftPair T
   have fmeas : Measurable f := measurable_liftPair ht
@@ -135,7 +146,13 @@ theorem Fulfilled.coupled {π : Joint Decorated Decorated}
     rw [← eμ] at hit
     filter_upwards [ae_of_ae_map fmeas.aemeasurable hit] with z hz
     exact Set.ext fun i => ((atMask_iff A i (f z)).mp (hz i)).symm
-  exact ⟨_,μ.property,ml,mr,shift.and (windows_joint ht window)⟩
+  exact ⟨ml,mr,shift.and (windows_joint ht window)⟩
+
+theorem Fulfilled.coupled {π : Joint Decorated Decorated}
+    (h : Fulfilled (ν.map (decorate T)) A X u π)
+    (ht : ∀ i n, Measurable (fun s => T i s n)) :
+    Coupled ν.val (Paired T A X) := by
+  exact ⟨_,(π.map forget).property,h.project ht⟩
 
 theorem Feasible.partialPairs (h : Feasible T ν A X c u)
     (ht : ∀ i n, Measurable (fun s => T i s n)) :

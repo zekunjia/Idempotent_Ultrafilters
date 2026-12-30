@@ -97,31 +97,26 @@ theorem second_assemble {A : Mask} {s t : Sample}
   rw [← h']
   simp
 
-/-- For a marginal supported on consistent profiles, the apparently stronger
-symmetric triple formulation does not change the solvability question. -/
-theorem exact_iff {C : Listing} {A : Mask} {X : Set ℕ} {ν : Measure Sample}
-    (hc : ∀ᵐ s ∂ν, Consistent C s.2) :
-    (∃ π : ProbabilityMeasure Triple, Coupling C ν A π ∧ Meets C A π X) ↔
-      Coupled ν (Paired C.tests A X) := by
-  refine ⟨fun ⟨_,h,e⟩ => h.coupled e,?_⟩
-  rintro ⟨κ,hκ,l,r,h⟩
+theorem assemble_spec {C : Listing} {A : Mask} {X : Set ℕ} {ν : Measure Sample}
+    {κ : Measure (Sample × Sample)} (hc : ∀ᵐ s ∂ν, Consistent C s.2)
+    (l : κ.map Prod.fst = ν) (r : κ.map Prod.snd = ν)
+    (h : ∀ᵐ z ∂κ, Paired C.tests A X z.1 z.2) :
+    let μ := κ.map (assemble A)
+    μ.map first = ν ∧ μ.map (second A) = ν ∧ (∀ᵐ z ∂μ, Matching C A z) ∧
+      ∀ᵐ z ∂μ, JointFinite C.tests X (first z) (second A z) := by
   let μ₀ := κ.map (assemble A)
   have ma := measurable_assemble A
-  have prob : IsProbabilityMeasure μ₀ := ⟨by
-    unfold μ₀
-    rw [Measure.map_apply ma MeasurableSet.univ,preimage_univ,measure_univ]⟩
   have hc₁ := ae_of_ae_map measurable_fst.aemeasurable (l.symm ▸ hc :
     ∀ᵐ s ∂κ.map Prod.fst, Consistent C s.2)
   have hc₂ := ae_of_ae_map measurable_snd.aemeasurable (r.symm ▸ hc :
     ∀ᵐ s ∂κ.map Prod.snd, Consistent C s.2)
-  apply symmetrize (μ₀ := μ₀)
+  refine show μ₀.map first = ν ∧ _ from ⟨?_,?_,?_,?_⟩
   · unfold μ₀
     rw [Measure.map_map measurable_first ma]
     exact l
   · have eq : second A ∘ assemble A =ᵐ[κ]
         (fun z => if A = ∅ then z.1 else z.2) :=
       h.mono fun _ e => second_assemble e.1
-    unfold μ₀
     rw [Measure.map_map (measurable_second _) ma,Measure.map_congr eq]
     by_cases e : A = ∅
     · simp only [e,ite_true]
@@ -146,5 +141,21 @@ theorem exact_iff {C : Listing} {A : Mask} {X : Set ℕ} {ν : Measure Sample}
     · obtain ⟨Y,hy,hs,_⟩ := simultaneous_iff.mpr e.2
       exact simultaneous_iff.mp ⟨Y,hy,hs,hs⟩
     · exact e.2
+
+/-- For a marginal supported on consistent profiles, the apparently stronger
+symmetric triple formulation does not change the solvability question. -/
+theorem exact_iff {C : Listing} {A : Mask} {X : Set ℕ} {ν : Measure Sample}
+    (hc : ∀ᵐ s ∂ν, Consistent C s.2) :
+    (∃ π : ProbabilityMeasure Triple, Coupling C ν A π ∧ Meets C A π X) ↔
+      Coupled ν (Paired C.tests A X) := by
+  refine ⟨fun ⟨_,h,e⟩ => h.coupled e,?_⟩
+  rintro ⟨κ,hκ,l,r,h⟩
+  let μ₀ := κ.map (assemble A)
+  have ma := measurable_assemble A
+  have prob : IsProbabilityMeasure μ₀ := ⟨by
+    unfold μ₀
+    rw [Measure.map_apply ma MeasurableSet.univ,preimage_univ,measure_univ]⟩
+  obtain ⟨left,right,agree,joint⟩ := assemble_spec hc l r h
+  exact symmetrize (μ₀ := μ₀) left right agree joint
 
 end Idempotent_Ultrafilters.Law.Orbit

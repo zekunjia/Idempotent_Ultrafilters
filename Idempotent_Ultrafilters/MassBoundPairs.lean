@@ -51,16 +51,24 @@ theorem pair_measurable (c : Word ↪ ℕ) (s : ℕ → Member B) (a g : Member 
   ((scan_measurable c s).comp (side_measurable _)).prodMk
     ((scan_measurable c s).comp (side_measurable _))
 
-theorem Reads.partialPairs (r : Reads M H B w μ)
+theorem Reads.fixed_pair (r : Reads M H B w μ)
     (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
     (hw : Charge M (world M H) w) (good : Good M H (family v) B w)
-    (p : Witness M H B w (fun i => (s i).val) A X u) :
-    PartialPairs ((μ.map (side (origin h))).map (scan c s)) (c ⁻¹' A) X c u := by
-  intro l
-  obtain ⟨J,hj,aeq,d⟩ := p l
+    {l : ℕ} {J : Set ℕ} (hj : J ∈ reals M)
+    (fit : (∀ i < l, i ∈ J ↔ i ∈ A) ∧
+    ∀ k < l, ∃ F U : V, FiniteV F ∧ F ⊆ ZFSet.prod (masks M) B ∧
+      (∀ j < k, ZFSet.pair ∅ (s j).val ∈ F ∧ ZFSet.pair (real J) (s j).val ∈ F) ∧
+      (∀ m ≤ u k, nat m ∈ U ↔ m ∈ X) ∧
+      ∀ᶠ i in atTop, frac k k < w (trial M H F U k (u k) i)) :
+    let π := μ.map (pairScan c s (origin h) (shift hj))
+    π.map Prod.fst = (μ.map (side (origin h))).map (scan c s) ∧
+    π.map Prod.snd = (μ.map (side (origin h))).map (scan c s) ∧
+    (∀ i, c i < l → ∀ᵐ z ∂π.toMeasure, z ∈ atMask (c ⁻¹' A) i) ∧
+    ∀ k < l, 1 - 1 / ((k : ℝ) + 1) ≤ π.toMeasure.real (demand X k (u k)) := by
+  obtain ⟨aeq,d⟩ := fit
   let f := pairScan c s (origin h) (shift hj)
   have mf := pair_measurable c s (origin h) (shift hj)
-  refine ⟨μ.map f,?_,?_,fun i hi => ?_,fun k hk => ?_⟩
+  refine ⟨?_,?_,fun i hi => ?_,fun k hk => ?_⟩
   · rw [Law.Cube.map_map μ measurable_fst mf,Law.Cube.map_map μ (scan_measurable _ _)
       (side_measurable _)]
     rfl
@@ -81,5 +89,14 @@ theorem Reads.partialPairs (r : Reads M H B w μ)
     change _ ≤ (μ.val.map f).real (demand X k (u k))
     rw [measureReal_def,Measure.map_apply mf (closed_demand _ _ _).measurableSet]
     exact b
+
+theorem Reads.partialPairs (r : Reads M H B w μ)
+    (h : TransitiveZF M) (mh : H ∈ M) (mb : B ∈ M) (sub : B ⊆ H)
+    (hw : Charge M (world M H) w) (good : Good M H (family v) B w)
+    (p : Witness M H B w (fun i => (s i).val) A X u) :
+    PartialPairs ((μ.map (side (origin h))).map (scan c s)) (c ⁻¹' A) X c u := by
+  intro l
+  obtain ⟨J,hj,aeq,d⟩ := p l
+  exact ⟨_,r.fixed_pair h mh mb sub hw good hj ⟨aeq,d⟩⟩
 
 end Idempotent_Ultrafilters.Universe.Mass.FiniteSearch

@@ -73,7 +73,7 @@ private theorem separator_mem (h : TransitiveZF M) (hs : S ∈ reals M)
   exact (realAbstraction h (fun _ : Env 0 => fun x => x ∈ separator S A U) d).closed
     Fin.elim0 (fun i => Fin.elim0 i)
 
-theorem Limits.unique (h : TransitiveZF M) (hc : InternalChoice M)
+theorem Limits.unique_dc (h : TransitiveZF M) (hc : DependentChoice M)
     (hp : SelectiveOn M p) (wp : family p ∈ M)
     (hr : IsUF M r) (hf : Seq M f) (hg : Seq M g)
     (uf : ∀ i, IsUF M (f i)) (ug : ∀ i, IsUF M (g i))
@@ -83,7 +83,7 @@ theorem Limits.unique (h : TransitiveZF M) (hc : InternalChoice M)
   by_contra ne
   let W := {i | f i ≠ r ∧ g i ≠ r ∧ f i ≠ g i}
   have hw : W ∈ p := ip.inter hn (ip.inter hm ((ip.compl_iff (hf.eq_mem h hg)).mpr ne))
-  obtain ⟨A,U,ha,hu,ur,dist⟩ := distinguishing_rows h (hc.dependentChoice h)
+  obtain ⟨A,U,ha,hu,ur,dist⟩ := distinguishing_rows h hc
     hr hf hg uf ug (ip.subset hw) (fun _ e => e)
   let R (i j : ℕ) := U i ∈ f j ∧ U i ∈ g j
   have d : Diagonal.BinaryTest M R := by
@@ -120,5 +120,13 @@ theorem Limits.unique (h : TransitiveZF M) (hc : InternalChoice M)
   · exact ux (bj i hi e)
   · exact ax aj
   · exact uj (bx j hj e)
+
+theorem Limits.unique (h : TransitiveZF M) (hc : InternalChoice M)
+    (hp : SelectiveOn M p) (wp : family p ∈ M)
+    (hr : IsUF M r) (hf : Seq M f) (hg : Seq M g)
+    (uf : ∀ i, IsUF M (f i)) (ug : ∀ i, IsUF M (g i))
+    (lf : Limits M p r f) (lg : Limits M p r g)
+    (hn : {n | f n ≠ r} ∈ p) (hm : {n | g n ≠ r} ∈ p) : {n | f n = g n} ∈ p :=
+  Limits.unique_dc h (hc.dependentChoice h) hp wp hr hf hg uf ug lf lg hn hm
 
 end Idempotent_Ultrafilters.Universe.Rel

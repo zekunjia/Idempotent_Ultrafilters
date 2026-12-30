@@ -19,7 +19,7 @@ open Set
 
 variable {p r u v q : Mixed.Family} {f g : ℕ → Mixed.Family}
 
-theorem no_free_source (h : TransitiveZF M) (hc : InternalChoice M)
+theorem no_free_source_dc (h : TransitiveZF M) (hc : DependentChoice M)
     (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q)
     (wq : family q ∈ M) (hi : Mixed.IdempotentOn (reals M) q)
     (hr : IsUF M r) (hf : Seq M f) (uf : ∀ i, IsUF M (f i)) (lf : Limits M p r f)
@@ -55,9 +55,18 @@ theorem no_free_source (h : TransitiveZF M) (hc : InternalChoice M)
           fun i _ eq => hne i ⟨v,.limit hv gs he gen,ev.trans eq.symm⟩
       have nt : {i | T i ≠ r} ∈ p :=
         (ip.compl_iff (ts.eq_mem h (Seq.const h hr.internal))).mpr e
-      obtain ⟨i,ei⟩ := ip.nonempty (Limits.unique h hc hp wp hr ts hf
+      obtain ⟨i,ei⟩ := ip.nonempty (Limits.unique_dc h hc hp wp hr ts hf
         (fun j => ((gen j).uf h).product_right h iq) uf lt lf nt nf)
       exact hne i ⟨g i,gen i,ei⟩
+
+theorem no_free_source (h : TransitiveZF M) (hc : InternalChoice M)
+    (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q)
+    (wq : family q ∈ M) (hi : Mixed.IdempotentOn (reals M) q)
+    (hr : IsUF M r) (hf : Seq M f) (uf : ∀ i, IsUF M (f i)) (lf : Limits M p r f)
+    (hne : ∀ i, ¬ ∃ w, Generated M p w ∧ product (reals M) w q = f i)
+    (hg : Generated M p u) :
+    product (reals M) u q = r → ¬ Mixed.FreeOn (reals M) u :=
+  no_free_source_dc h (hc.dependentChoice h) hp wp hq wq hi hr hf uf lf hne hg
 
 end Rel
 

@@ -18,7 +18,7 @@ open Set
 
 variable {p r u v q : Mixed.Family} {f g : ℕ → Mixed.Family}
 
-theorem no_target (h : TransitiveZF M) (hc : InternalChoice M)
+theorem no_target_dc (h : TransitiveZF M) (hc : DependentChoice M)
     (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q)
     (hi : Mixed.IdempotentOn (reals M) q) (gq : Generated M p q) (gr : Generated M p r) :
     ¬ ∃ w, Generated M p w ∧ product (reals M) w q = r := by
@@ -31,7 +31,7 @@ theorem no_target (h : TransitiveZF M) (hc : InternalChoice M)
     exact point_self h n
   | @limit r f hr hf he gen ih =>
     rintro ⟨w,hw,e⟩
-    have reduce := fun {u} => no_free_source (u := u) h hc hp wp hq iq.internal hi
+    have reduce := fun {u} => no_free_source_dc (u := u) h hc hp wp hq iq.internal hi
       hr hf (fun i => (gen i).uf h) he ih
     obtain ⟨n,rfl⟩ := (hw.uf h).of_not_free (reduce hw e)
     have hg := gq.translate h n
@@ -39,11 +39,23 @@ theorem no_target (h : TransitiveZF M) (hc : InternalChoice M)
       rw [product_assoc h (point_uf h n) iq iq,idempotent_product hq hi,e]
     exact reduce hg eq (product_free h (point_uf h n) hq iq.internal)
 
+theorem no_target (h : TransitiveZF M) (hc : InternalChoice M)
+    (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q)
+    (hi : Mixed.IdempotentOn (reals M) q) (gq : Generated M p q) (gr : Generated M p r) :
+    ¬ ∃ w, Generated M p w ∧ product (reals M) w q = r :=
+  no_target_dc h (hc.dependentChoice h) hp wp hq hi gq gr
+
+theorem Generated.not_idempotent_dc (hg : Generated M p q)
+    (h : TransitiveZF M) (hc : DependentChoice M)
+    (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q) :
+    ¬ Mixed.IdempotentOn (reals M) q :=
+  fun hi => no_target_dc h hc hp wp hq hi hg hg ⟨q,hg,idempotent_product hq hi⟩
+
 theorem Generated.not_idempotent (hg : Generated M p q)
     (h : TransitiveZF M) (hc : InternalChoice M)
     (hp : SelectiveOn M p) (wp : family p ∈ M) (hq : Mixed.FreeOn (reals M) q) :
     ¬ Mixed.IdempotentOn (reals M) q :=
-  fun hi => no_target h hc hp wp hq hi hg hg ⟨q,hg,idempotent_product hq hi⟩
+  hg.not_idempotent_dc h (hc.dependentChoice h) hp wp hq
 
 end Rel
 
