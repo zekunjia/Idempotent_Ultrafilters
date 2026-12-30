@@ -1105,3 +1105,14 @@ run_cmd do
 #print axioms Idempotent_Ultrafilters.Universe.Mass.FiniteSearch.System.literal_listing
 #print axioms Idempotent_Ultrafilters.Universe.Mass.FiniteSearch.System.original_half
 #print axioms Idempotent_Ultrafilters.Universe.Mass.FiniteSearch.System.literal_law
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.small
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.minimal
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.real_domain
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.over_reals
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.chart_view
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.Pack.fresh_row
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.no_free
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.dc
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.intermediate
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.extension
+#print axioms Idempotent_Ultrafilters.Universe.Feferman.countable_pair

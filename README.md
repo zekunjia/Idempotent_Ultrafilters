@@ -6,7 +6,7 @@ This Lean 4 formalization also gives a negative answer to [Di Nasso and Tachtsis
 
 The [arithmetic theorem](#main-results-on-arithmetic-definability) needs no large cardinal hypothesis. The [higher-order arithmetic results](#higher-order-arithmetic) distinguish what can be proved about a given free ultrafilter in three weaker systems.
 
-For a selective ultrafilter $`p`$, a free ultrafilter is [Kleene reducible](#kleene-reducibility) to $`p`$ if and only if it is generated from principal ultrafilters by taking [$`p`$-limits](#notation-and-definitions). This proves a conjecture of Blass. In particular, no free idempotent is Kleene reducible to For a selective ultrafilter $`p`$, a free ultrafilter is [Kleene reducible](#kleene-reducibility) to $`p`$ if and only if it is generated from principal ultrafilters by taking [$`p`$-limits](#notation-and-definitions). p`$.
+For a selective ultrafilter $`p`$, a free ultrafilter is [Kleene reducible](#kleene-reducibility) to $`p`$ if and only if it is generated from principal ultrafilters by taking [$`p`$-limits](#notation-and-definitions). This proves a conjecture of Blass. In particular, no free idempotent is Kleene reducible to $`p`$.
 
 ## Di Nasso and Tachtsis’s question
 
@@ -73,6 +73,8 @@ The [exclusion proof](Idempotent_Ultrafilters/ArrayExclusion.lean#L27) obtains i
 A [second proof](Idempotent_Ultrafilters/LawExtraCollapse.lean#L25) rules out the ideal in $`N`$ by passing to the possibly larger inner model of sets hereditarily definable from reals and ordinals in $`W`$. The [main construction](Idempotent_Ultrafilters/CollapseLeastExtension.lean#L16) uses the [exclusion over that inner model](Idempotent_Ultrafilters/StrongSeparation.lean#L27) and [transfers the exclusion](Idempotent_Ultrafilters/LeastRealModel.lean#L59) to the extension of $`N`$.
 
 **What if we change the ground model?** Suppose $`F_0`$ satisfies $`\mathsf{ZFC}`$, $`F`$ satisfies $`\mathsf{ZF}+\mathsf{DC}`$, and $`F_0\subseteq F\subseteq F_0[G_0]`$ are transitive models, where the forcing for $`G_0`$ is countable in $`F_0`$. If $`v`$ is generic over $`F`$ for almost inclusion, then $`F[v]`$ [can well-order the reals and has a free idempotent](Idempotent_Ultrafilters/IntermediateSums.lean#L27). No positive finite sum of copies of $`v`$ is idempotent. In fact, [none has a free idempotent as a Rudin–Keisler image](Idempotent_Ultrafilters/IntermediateSums.lean#L39).
+
+**Feferman’s model.** Start over a constructible ground and add countably many Cohen reals. Take the least intermediate model containing the set of all reals from finite-row extensions. It [satisfies dependent choice and has no free ultrafilter](Idempotent_Ultrafilters/FefermanResults.lean#L60). Forcing over it by almost inclusion [gives choice and a free idempotent](Idempotent_Ultrafilters/FefermanResults.lean#L79) outside the Rudin–Keisler images of all finite sums of the generic. The [existence of this pair](Idempotent_Ultrafilters/FefermanResults.lean#L95) requires only a countable transitive model of $`\mathsf{ZF}`$.
 
 ## Definitions with set quantifiers
 
