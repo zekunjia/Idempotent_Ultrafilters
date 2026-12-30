@@ -73,6 +73,20 @@ structure InternalTestLaw (W N : Set V) (K : V) (R : Set ℕ) (C : Listing)
     ∀ z ∈ Sample.region u, (∃ Y, Law.Realizes C.tests z Y) ∧
       (Rel.Profile.Tag.raw z ∈ reals W → BoundedSample W N K C.tests z)
 
+theorem TestLaw.coupled {K : V} {C : Listing} {ν : ProbabilityMeasure Law.Sample}
+    (law : TestLaw W N K R C ν) (hw : TransitiveZF W) :
+    ∀ A ∈ reals W, ∀ X ∈ reals W, X ⊆ R → X.Infinite →
+      Law.Coupled ν.toMeasure (Law.Paired C.tests (Arrays.mask A) X) := by
+  intro A ma X mx sx xi
+  obtain ⟨π,cp,meet,_⟩ := law.paired _ (shift_mem hw ma 1) X mx sx xi
+  have eq : Arrays.mask A = numbers ⁻¹' Universe.shift A 1 := by
+    ext w
+    change encode w ∈ A ↔ encode w - 1 + 1 ∈ A
+    have pos := lo_lt_encode w
+    rw [show encode w - 1 + 1 = encode w by omega]
+  rw [eq]
+  exact cp.coupled meet
+
 include hm hc hl hg m r free in
 theorem direct_law (d : System N ((site h e.height).ext G) v R)
     {C : Listing} {s : ℕ → Member d.B}
@@ -91,15 +105,7 @@ theorem direct_law (d : System N ((site h e.height).ext G) v R)
   obtain ⟨u,mu,f,mf,big,ok⟩ := full_region hm hc hg m free d ms q b
   refine ⟨law,reflect_pairs hw dc mu mf big (fun z hz => (ok z hz).2) ?_,
     u,mu,Sample.region_gdelta _,big,?_⟩
-  · intro A ma X mx sx xi
-    obtain ⟨π,cp,meet,_⟩ := law.paired _ (shift_mem hw ma 1) X mx sx xi
-    have eq : Arrays.mask A = numbers ⁻¹' Universe.shift A 1 := by
-      ext w
-      change encode w ∈ A ↔ encode w - 1 + 1 ∈ A
-      have pos := lo_lt_encode w
-      rw [show encode w - 1 + 1 = encode w by omega]
-    rw [eq]
-    exact cp.coupled meet
+  · exact law.coupled hw
   intro z hz
   have x := (ok z hz).1
   obtain ⟨Y,_,hy⟩ := x.1
