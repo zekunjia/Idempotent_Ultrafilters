@@ -101,13 +101,23 @@ def ArithReducible {I : Type} (U : Ultrafilter ℕ) (D : Set I → Prop) : Prop 
     (∀ v, Continuous (F v)) ∧
     ∀ x, D (support x) ↔ QEval qs (fun v => support (F v x) ∈ U)
 
-/-- Apply a coordinate substitution to the input, without changing the prefix. -/
+/-- Pulling back along any coordinate map preserves the specified prefix,
+including the empty prefix. No injectivity or surjectivity is needed. -/
+theorem reindex_same_prefix {I J : Type} {U : Ultrafilter ℕ} {D : Set I → Prop}
+    {qs : List Bool}
+    (h : ∃ F : List ℕ → (I → Bool) → ℕ → Bool, (∀ v, Continuous (F v)) ∧
+      ∀ x, D (support x) ↔ QEval qs (fun v => support (F v x) ∈ U)) (f : I → J) :
+    ∃ F : List ℕ → (J → Bool) → ℕ → Bool, (∀ v, Continuous (F v)) ∧
+      ∀ x, D (f ⁻¹' support x) ↔ QEval qs (fun v => support (F v x) ∈ U) := by
+  obtain ⟨F, hf, he⟩ := h
+  refine ⟨fun v x => F v (x ∘ f), ?_, fun x => he (x ∘ f)⟩
+  exact fun v => (hf v).comp (continuous_pi fun i => continuous_apply (f i))
+
 theorem ArithReducible.reindex {I J : Type} {U : Ultrafilter ℕ} {D : Set I → Prop}
     (h : ArithReducible U D) (f : I → J) :
     ArithReducible U (fun A => D (f ⁻¹' A)) := by
-  obtain ⟨qs, F, hf, he⟩ := h
-  refine ⟨qs, fun v x => F v (x ∘ f), ?_, fun x => he (x ∘ f)⟩
-  exact fun v => (hf v).comp (continuous_pi fun i => continuous_apply (f i))
+  obtain ⟨qs, hqs⟩ := h
+  exact ⟨qs, reindex_same_prefix hqs f⟩
 
 theorem qEval_red (U : Ultrafilter ℕ) (qs : List Bool)
     (F : List ℕ → Set ℕ → Set ℕ) (h : ∀ v, Reads (F v)) :

@@ -127,15 +127,24 @@ theorem hierarchy (hf : Free U) :
   rw [full,signed_class,positive_class]
   exact Cantor.strict_hierarchy hf
 
-theorem strict_at_empty_prefix (hf : Free U) :
-    ∃ V : Ultrafilter ℕ, Free V ∧ AtPrefix [] U (fun X => X ∈ V) ∧
+/-- A specific separation with no number quantifiers: shift by one. -/
+theorem successor_witness (hf : Free U) :
+    let V := U.map Nat.succ
+    Free V ∧ V ≠ U ∧ AtPrefix [] U (fun X => X ∈ V) ∧
       large V ∉ restricted U Signed := by
-  obtain ⟨V,hV,red,hn⟩ := Cantor.shift_witness hf
+  obtain ⟨hV,red,ne,hn⟩ := Cantor.successor_image hf
+  dsimp only
   rw [signed_class]
   obtain ⟨F,hF,e⟩ := red.uniform
-  refine ⟨V,hV,(atPrefix_iff ..).mpr ⟨fun v x => bits (F v (support x)),
+  refine ⟨hV,ne,(atPrefix_iff ..).mpr ⟨fun v x => bits (F v (support x)),
     fun v => (hF v).continuous,?_⟩,hn⟩
   intro x
   simpa only [support_bits,pairedPrefix] using e (support x)
+
+theorem strict_at_empty_prefix (hf : Free U) :
+    ∃ V : Ultrafilter ℕ, Free V ∧ AtPrefix [] U (fun X => X ∈ V) ∧
+      large V ∉ restricted U Signed := by
+  obtain ⟨hv,_,red,hn⟩ := successor_witness hf
+  exact ⟨U.map Nat.succ,hv,red,hn⟩
 
 end Idempotent_Ultrafilters.Primary

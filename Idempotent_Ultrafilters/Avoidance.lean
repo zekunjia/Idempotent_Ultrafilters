@@ -45,4 +45,14 @@ theorem simultaneous_avoidance :
   obtain ⟨U,hf,hp,_⟩ := exists_avoiding
   exact ⟨⟨U,hf,hp.simultaneous⟩,fun _ h => h.avoidsProducts.simultaneous⟩
 
+/-- Both factors are free. Any pairing bijection codes the same product
+as the image under a finite-to-one map. -/
+theorem Binary.finite_to_one_product {q : Ultrafilter ℕ} (hf : Free q) (hi : Idempotent q)
+    (e : ℕ ≃ ℕ × ℕ) :
+    (∀ n, {m | Binary.code e m = n}.Finite) ∧
+      Free (q.map Binary.low) ∧ Free (q.map Binary.high) ∧
+      ∀ A : Set ℕ, A ∈ q.map (Binary.code e) ↔
+        Product (q.map Binary.low) (q.map Binary.high) (e '' A) :=
+  ⟨Binary.code_finite e, Binary.low_free hf hi, Binary.high_free hf hi, Binary.code_mem hf hi e⟩
+
 end Idempotent_Ultrafilters

@@ -971,3 +971,14 @@ run_cmd do
 #print axioms Idempotent_Ultrafilters.Selective.Tree.Least.no_restriction
 #print axioms Idempotent_Ultrafilters.Selective.Tree.Least.rows
 #print axioms Idempotent_Ultrafilters.Selective.Regular.denseOpenOn
+#print axioms Idempotent_Ultrafilters.reindex_same_prefix
+#print axioms Idempotent_Ultrafilters.Binary.finite_to_one_product
+#print axioms Idempotent_Ultrafilters.Cantor.successor_image
+#print axioms Idempotent_Ultrafilters.Primary.successor_witness
+#print axioms Idempotent_Ultrafilters.Universe.expresses_chosen
+#print axioms Idempotent_Ultrafilters.Universe.not_provable_any
+#print axioms Idempotent_Ultrafilters.Universe.not_provable_avoidance_any
+#print axioms Idempotent_Ultrafilters.Universe.independent_any
+#print axioms Idempotent_Ultrafilters.Universe.Collapse.no_free_over_reals
+#print axioms Idempotent_Ultrafilters.Universe.Collapse.criterion_over_reals
+#print axioms Idempotent_Ultrafilters.Universe.Collapse.no_idempotent_via_arrays

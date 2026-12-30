@@ -164,6 +164,7 @@ public import Idempotent_Ultrafilters.CodeWordBase
 public import Idempotent_Ultrafilters.CofiniteTuples
 public import Idempotent_Ultrafilters.Coherence
 public import Idempotent_Ultrafilters.CollapseAbsorb
+public import Idempotent_Ultrafilters.CollapseArrayCriterion
 public import Idempotent_Ultrafilters.CollapseAvoid
 public import Idempotent_Ultrafilters.CollapseBits
 public import Idempotent_Ultrafilters.CollapseBound
@@ -1811,6 +1812,7 @@ public import Idempotent_Ultrafilters.UniverseSearchTree
 public import Idempotent_Ultrafilters.UniverseSeed
 public import Idempotent_Ultrafilters.UniverseSeedLimit
 public import Idempotent_Ultrafilters.UniverseSelective
+public import Idempotent_Ultrafilters.UniverseSemantic
 public import Idempotent_Ultrafilters.UniverseSentences
 public import Idempotent_Ultrafilters.UniverseSequence
 public import Idempotent_Ultrafilters.UniverseSetTerms

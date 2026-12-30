@@ -176,18 +176,20 @@ theorem compl_not_positive (hf : Free U) : (large U)ᶜ ∉ Positive U := by
 
 /-- The successor shift changes the parities, so it never fixes an ultrafilter.
 The inverse image of a family along this coordinate shift has a depth-zero query. -/
-theorem shift_witness (hf : Free U) :
-    ∃ V : Ultrafilter ℕ, Free V ∧ Red U 0 (fun x => x ∈ V) ∧ large V ∉ Narrow U := by
+theorem successor_image (hf : Free U) :
+    let V := U.map Nat.succ
+    Free V ∧ Red U 0 (fun x => x ∈ V) ∧ V ≠ U ∧ large V ∉ Narrow U := by
   let V := U.map Nat.succ
   have hv : Free V := by
     intro n hn
     have h' : {i | Nat.succ i = n} ∈ U := hn
     obtain ⟨i, hi, hi'⟩ := Ultrafilter.nonempty_of_mem (Filter.inter_mem h' (hf.tail n))
     exact (Nat.lt_succ_self i).not_ge ((show Nat.succ i = n from hi).le.trans hi')
-  refine ⟨V, hv, .query (fun x => Nat.succ ⁻¹' x)
-    (fun n => ⟨n + 2, fun _ _ h => h (n+1) (Nat.lt_succ_self _)⟩), ?_⟩
-  intro h
-  have e := (narrow_iff_eq hv).mp h
+  suffices ne : V ≠ U from
+    ⟨hv, .query (fun x => Nat.succ ⁻¹' x)
+      (fun n => ⟨n + 2, fun _ _ h => h (n+1) (Nat.lt_succ_self _)⟩),
+      ne, fun h => ne ((narrow_iff_eq hv).mp h)⟩
+  intro e
   let A : Set ℕ := {i | i % 2 = 0}
   have ea : Nat.succ ⁻¹' A = Aᶜ := by
     ext i
@@ -198,6 +200,11 @@ theorem shift_witness (hf : Free U) :
     _ ↔ Nat.succ ⁻¹' A ∈ U := Iff.rfl
     _ ↔ A ∉ U := by rw [ea, Ultrafilter.compl_mem_iff_notMem]
   exact iff_not_self impossible
+
+theorem shift_witness (hf : Free U) :
+    ∃ V : Ultrafilter ℕ, Free V ∧ Red U 0 (fun x => x ∈ V) ∧ large V ∉ Narrow U := by
+  obtain ⟨hv, hr, _, hn⟩ := successor_image hf
+  exact ⟨U.map Nat.succ, hv, hr, hn⟩
 
 theorem strict_hierarchy (hf : Free U) : Positive U ⊂ Narrow U ∧ Narrow U ⊂ Broad U := by
   obtain ⟨V, _, hv, hn⟩ := shift_witness hf
