@@ -22,13 +22,17 @@ Let $`\mathsf{NUF}`$ assert that a free ultrafilter on $`\omega`$ exists, and $`
 \mathsf{ZF}\vdash (\mathsf{NUF}\longrightarrow\mathsf{IUF}).
 ```
 
-Fernández-Bretón, Navarro-Castillo and Soria-Rojas give a negative answer **assuming a conjecture of Blass**. The conjecture says that if $`L(\mathbb R)`$ is a Solovay model and $`p`$ is a selective ultrafilter on $`\omega`$, then the ultrafilters on $`\omega`$ in $`L(\mathbb R)[p]`$ form the least class containing all principal ultrafilters and closed under [$`p`$-limits](#notation-and-definitions) [FNS25, Conjecture 3.22, Theorem 3.23 and Corollary 3.24][conditional]. The proof here rules out free idempotents in the extension without assuming that classification. It does not establish the classification itself.
+Tachtsis also posed this question and conjectured a negative answer [Tac18, p. 565 and §4, Problem 4][tachtsis].
+
+Fernández-Bretón, Navarro-Castillo and Soria-Rojas give a **conditional** negative answer [FNS25, Conjecture 3.22, Theorem 3.23 and Corollary 3.24][conditional]. Let $`L(\mathbb R)`$ be a Solovay model and let $`p`$ be generic over it for the infinite subsets of $`\omega`$ ordered by almost inclusion. The relevant case of Blass’s conjecture says that the ultrafilters on $`\omega`$ in $`L(\mathbb R)[p]`$ are exactly those generated from the principal ultrafilters by taking [$`p`$-limits](#notation-and-definitions).
+
+FNS25 states the conjecture for **selective** $`p`$. A generic ultrafilter is selective in the extension, but the converse can fail. Under $`\mathsf{CH}`$, if $`\omega_1`$ is not Mahlo in $`L`$, Eisworth constructs a selective $`p`$ for which the reals can be well-ordered in $`L(\mathbb R)[p]`$ [Eis99, proof of Theorem 3.1][eisworth]. In contrast, the [generic extension below](#the-two-generic-extensions) has no such well-order. The proof here excludes free idempotents in that extension without assuming or proving the classification.
 
 ## Main results on existence
 
 The declarations in this section are in `Idempotent_Ultrafilters.Universe`. All three results assume the existence of the model specified in the first row, not merely the consistency of its theory. The ground need not satisfy $`V=L`$.
 
-The nonprovability and independence statements hold for **any** sentences in the language of membership expressing the indicated properties in every transitive model of $`\mathsf{ZF}`$ ([`Expresses`](Idempotent_Ultrafilters/UniverseSemantic.lean#L20)). Lean [checks this condition](Idempotent_Ultrafilters/UniverseSemantic.lean#L23) for the library’s choices of $`\mathsf{DC}`$, $`\mathsf{AC}`$, $`\mathsf{NUF}`$, $`\mathsf{IUF}`$ and the [existence sentence below](#definitions-with-set-quantifiers). This does not require different encodings to be provably equivalent in $`\mathsf{ZF}`$.
+The nonprovability and independence statements hold for **any** sentences in the language of membership expressing the indicated properties in every transitive model of $`\mathsf{ZF}`$ ([`Expresses`](Idempotent_Ultrafilters/UniverseSemantic.lean#L20)). Lean [checks this condition](Idempotent_Ultrafilters/UniverseSemantic.lean#L23) for the library’s choices of $`\mathsf{DC}`$, $`\mathsf{AC}`$, $`\mathsf{NUF}`$, $`\mathsf{IUF}`$ and the [existence sentence below](#definitions-with-set-quantifiers). For a different textbook encoding, one still has to check this truth condition. The proof does not require the encodings to be provably equivalent in $`\mathsf{ZF}`$.
 
 | Statement | Lean declaration |
 | --- | --- |
@@ -43,7 +47,7 @@ Let $`\kappa`$ be strongly inaccessible in the ground model. Lean uses the [equi
 | Model | Construction | Ultrafilters on $`\omega`$ |
 | --- | --- | --- |
 | $`N`$ | The [least inner model](Idempotent_Ultrafilters/RelativeLReals.lean#L36) of $`W`$ containing all its reals and ordinals. | No free ultrafilter ([`Collapse.no_free_over_reals`](Idempotent_Ultrafilters/CollapseArrayCriterion.lean#L20)). |
-| $`M=N[u]`$ | Force over $`N`$ with the infinite subsets of $`\omega`$ ordered by almost inclusion: $`A\le B`$ if $`A\setminus B`$ is finite. | The generic $`u`$ is selective. There is no free idempotent. |
+| $`M=N[u]`$ | Force over $`N`$ with the infinite subsets of $`\omega`$ ordered by almost inclusion: $`A\le B`$ if $`A\setminus B`$ is finite. | In $`M`$, the [generic ultrafilter](Idempotent_Ultrafilters/RawUltrafilter.lean#L37) $`u`$ is selective. There is no free idempotent. |
 | $`T=M[h]`$ | Force over $`M`$ with countable sequences of reals ordered by end extension. | Free idempotents exist. Every one of them is new over $`M`$. |
 
 Neither of the last two steps adds reals. Both $`N`$ and $`M`$ satisfy $`\mathsf{ZF}+\mathsf{DC}`$. In $`M`$ the reals cannot be well-ordered, whereas $`T`$ satisfies $`\mathsf{ZFC}+\mathsf{CH}`$. The models can have the same subsets of $`\omega`$ and different **families** of subsets of $`\omega`$.
@@ -114,6 +118,8 @@ The first factor decides which sets of rows are large. We can use $`I=\omega^2`$
 | If $`q`$ is a free idempotent, a finite-to-one image of $`q`$ is an ordered product of two free ultrafilters. | [`Binary.finite_to_one_product`](Idempotent_Ultrafilters/Avoidance.lean#L50) |
 | For a selective $`p`$, if $`v`$ is free and $`X\in v\iff\exists Y\in p\;\Gamma(X,Y)`$ for an [analytic relation](#notation-and-definitions) $`\Gamma`$, then $`v`$ is generated from principal ultrafilters by taking $`p`$-limits and is not idempotent. | [`Selective.analytic_limit`](Idempotent_Ultrafilters/AnalyticLimit.lean#L42) |
 
+**The Tukey case.** If a free ultrafilter $`v`$ is Tukey below a selective $`p`$, there is a continuous monotone map $`f:2^\omega\to 2^\omega`$ whose values on $`p`$ form a cofinal subset of $`v`$ under reverse inclusion. Take $`\Gamma(X,Y)`$ to mean $`f(Y)\subseteq X`$. This relation is closed, and the last row applies. For the classification in terms of uniform barriers, see [RT12, Theorems 6 and 24][tukey].
+
 **Why products?** For $`m>0`$ let $`a(m)`$ and $`b(m)`$ be the least and greatest positions occupied in the binary expansion of $`m`$. Set $`a(0)=b(0)=0`$. If $`q`$ is a free idempotent, then
 
 ```math
@@ -148,6 +154,16 @@ In $`\mathsf{ZFC}`$ there are free idempotents ([`Blocks.exists_free_idempotent`
 A free ultrafilter, regarded as a subset of Cantor space, does not have the Baire property ([`Cantor.not_baire`](Idempotent_Ultrafilters/Category.lean#L102)). Every arithmetic family without an oracle is [Borel](Idempotent_Ultrafilters/CategoryHierarchy.lean#L177). Consequently no free ultrafilter has such a definition, even with arbitrary real parameters ([`Cantor.not_arithmetic`](Idempotent_Ultrafilters/CategoryHierarchy.lean#L195)).
 
 For a proposed definition $`X\in U\iff\forall i\,\exists j\,(\sigma_{i,j}\sqsubseteq X)`$ by finite binary strings, there is also a [direct diagonal argument](Idempotent_Ultrafilters/CategoryDiagonal.lean). The [effective version](Idempotent_Ultrafilters/DiagonalEffective.lean) finds a counterexample computable relative to the table of strings.
+
+## Kleene reducibility
+
+If $`p`$ is selective, **every free ultrafilter $`v`$ Kleene reducible to $`p`$ is generated from principal ultrafilters by taking $`p`$-limits**. In particular, none is an additive idempotent ([`Kleene.generated`](Idempotent_Ultrafilters/KleeneReducible.lean#L538)).
+
+Represent an ultrafilter $`u`$ by the functional that returns $`0`$ on $`a:\omega\to\omega`$ if $`\{n:a(n)=0\}\in u`$, and $`1`$ otherwise. A [Kleene reduction](Idempotent_Ultrafilters/KleeneReducible.lean#L72) computes the functional for $`v`$ from the one for $`p`$ using a single program and a fixed real parameter for all inputs. Unlike primary formulas, the [computation rules](Idempotent_Ultrafilters/KleeneReducible.lean#L50) allow [nested queries](#examples). The result holds for every fixed decoder for universal application (S9).
+
+The key step needs only a P-point: [`Kleene.Reducible.analytic_definition`](Idempotent_Ultrafilters/KleeneReducible.lean#L515) gives an analytic relation $`\Gamma`$ with $`X\in v\iff\exists Y\in p\;\Gamma(X,Y)`$. For selective $`p`$, [`Selective.analytic_limit`](Idempotent_Ultrafilters/AnalyticLimit.lean#L42) then applies.
+
+For free $`v`$, generation by $`p`$-limits is [equivalent](Idempotent_Ultrafilters/KleeneReducible.lean#L460) to membership in the [least family](Idempotent_Ultrafilters/KleeneReducible.lean#L429) containing $`p`$ and closed under free Rudin–Keisler images and [ultrafilter sums](Idempotent_Ultrafilters/KleeneReducible.lean#L422). A sum along $`r`$ allows the inner factor of the ordered product $`r\otimes w`$ to vary with the row. This gives the [forward implication](Idempotent_Ultrafilters/KleeneReducible.lean#L545) of Blass’s closure conjecture [Bla85](https://doi.org/10.1007/BFb0076213) for the rules above. It is distinct from the [classification in a generic extension](#the-two-generic-extensions).
 
 ## Higher-order arithmetic
 
@@ -229,7 +245,7 @@ R\in U\otimes U
 \{i:\{j:(i,j)\in R\}\in U\}\in U.
 ```
 
-Here the set submitted to the outer query is formed using the answers to the inner queries. A primary query term cannot do this.
+Here the set submitted to the outer query is formed using the answers to the inner queries. A primary query term cannot do this. The [Kleene reduction](Idempotent_Ultrafilters/KleeneReducible.lean#L92) uses two nested queries, coding $`(i,j)`$ by $`2^i(2j+1)`$.
 
 **Why restrict the combinators, not just the variables?** Given a type $`2`$ functional $`F`$, write $`c_n`$ for the constant function with value $`n`$. The expression $`F(c_n)`$ is numerical. In the full finite-type calculus [one can form](Idempotent_Ultrafilters/FcDegreeWitness.lean#L40) the function $`n\mapsto F(c_n)`$. In the [degree-two model](Idempotent_Ultrafilters/FcDegreeWitness.lean#L55) there is a binary-valued $`F`$ for which no type $`1`$ term with parameter $`F`$ represents this function.
 
@@ -273,10 +289,17 @@ Use `import Idempotent_Ultrafilters` and `open Idempotent_Ultrafilters`. See [Re
 
 ## References
 
+- **Bla85.** Andreas Blass. *Kleene degrees of ultrafilters*. In *Recursion Theory Week*, Lecture Notes in Mathematics **1141** (1985), 29–48. [DOI](https://doi.org/10.1007/BFb0076213).
 - **DT18.** Mauro Di Nasso and Eleftherios Tachtsis. *Idempotent ultrafilters without Zorn’s Lemma*. Proceedings of the American Mathematical Society **146** (2018), 397–411. [DOI](https://doi.org/10.1090/proc/13719) · [Preprint](https://arxiv.org/abs/1701.03301). The question above is [(6) on p. 13 of the preprint][question], numbered (5) on p. 410 in the published version.
+- **Eis99.** Todd Eisworth. *Selective ultrafilters and $`\omega\to(\omega)^\omega`$*. Proceedings of the American Mathematical Society **127**(10) (1999), 3067–3071. [DOI][eisworth].
 - **FNS25.** David Fernández-Bretón, Jareb Navarro-Castillo and Jesús A. Soria-Rojas. *Q-points, selective ultrafilters, and idempotents, with an application to choiceless set theory*. Journal of the London Mathematical Society **112**(2) (2025), e70249. [DOI](https://doi.org/10.1112/jlms.70249) · [Preprint](https://arxiv.org/abs/2412.13499). Theorem numbers here follow the preprint.
 - **Kre12.** Alexander P. Kreuzer. *Non-principal ultrafilters, program extraction and higher-order reverse mathematics*. Journal of Mathematical Logic **12**(1) (2012), 1250002. [DOI](https://doi.org/10.1142/S021906131250002X) · [Preprint](https://arxiv.org/abs/1109.4277). Theorem 3 is numbered as in the preprint.
+- **RT12.** Dilip Raghavan and Stevo Todorcevic. *Cofinal types of ultrafilters*. Annals of Pure and Applied Logic **163**(3) (2012), 185–199. [DOI](https://doi.org/10.1016/j.apal.2011.08.002) · [Author’s version][tukey].
+- **Tac18.** Eleftherios Tachtsis. *On the set-theoretic strength of Ellis’ Theorem and the existence of free idempotent ultrafilters on $`\omega`$*. The Journal of Symbolic Logic **83**(2) (2018), 551–571. [DOI][tachtsis].
 
 [question]: https://arxiv.org/pdf/1701.03301#page=13
 [conditional]: https://arxiv.org/pdf/2412.13499#page=23
 [search]: https://arxiv.org/pdf/1109.4277#page=4
+[eisworth]: https://doi.org/10.1090/S0002-9939-99-04835-2
+[tachtsis]: https://doi.org/10.1017/jsl.2018.22
+[tukey]: https://dilip-raghavan.github.io/Papers/tukey.pdf#page=11

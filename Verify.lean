@@ -982,3 +982,9 @@ run_cmd do
 #print axioms Idempotent_Ultrafilters.Universe.Collapse.no_free_over_reals
 #print axioms Idempotent_Ultrafilters.Universe.Collapse.criterion_over_reals
 #print axioms Idempotent_Ultrafilters.Universe.Collapse.no_idempotent_via_arrays
+#print axioms Idempotent_Ultrafilters.Kleene.reducible_map
+#print axioms Idempotent_Ultrafilters.Kleene.reducible_product
+#print axioms Idempotent_Ultrafilters.Kleene.Reducible.analytic_definition
+#print axioms Idempotent_Ultrafilters.Kleene.closure_iff
+#print axioms Idempotent_Ultrafilters.Kleene.generated
+#print axioms Idempotent_Ultrafilters.Kleene.reasonable_conjecture

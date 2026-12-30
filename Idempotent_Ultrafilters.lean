@@ -507,6 +507,7 @@ public import Idempotent_Ultrafilters.JumpMachine
 public import Idempotent_Ultrafilters.JumpOracle
 public import Idempotent_Ultrafilters.JumpPrefix
 public import Idempotent_Ultrafilters.JumpValues
+public import Idempotent_Ultrafilters.KleeneReducible
 public import Idempotent_Ultrafilters.LambdaAddresses
 public import Idempotent_Ultrafilters.LambdaApplied
 public import Idempotent_Ultrafilters.LambdaArApprox
