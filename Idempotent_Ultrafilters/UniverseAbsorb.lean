@@ -2,7 +2,7 @@ module
 
 public import Idempotent_Ultrafilters.UniverseStable
 
-/-! # Forcing decisions by adjoining translates of members of an ultrafilter -/
+/-! # Forcing decisions by adjoining traces of members of an ultrafilter -/
 
 @[expose] public section
 
