@@ -78,11 +78,11 @@ The [exclusion proof](Idempotent_Ultrafilters/ArrayExclusion.lean#L27) obtains i
 
 A [second proof](Idempotent_Ultrafilters/LawExtraCollapse.lean#L25) rules out the ideal in $`N`$ by passing to the possibly larger inner model of sets hereditarily definable from reals and ordinals in $`W`$. The [main construction](Idempotent_Ultrafilters/CollapseLeastExtension.lean#L16) uses the [exclusion over that inner model](Idempotent_Ultrafilters/StrongSeparation.lean#L27) and [transfers the exclusion](Idempotent_Ultrafilters/LeastRealModel.lean#L59) to the extension of $`N`$.
 
-**What if we change the ground model?** Tachtsis suggested forcing over Feferman’s model as another way to obtain a free ultrafilter without a free idempotent. He [credits the idea to Mathias][slides]. He also conjectured that every free ultrafilter in the extension is isomorphic to a positive finite sum of copies of the generic ultrafilter [Tac18, §4, Problem 5][tachtsis]. In 2025, Fernández-Bretón, Navarro-Castillo and Soria-Rojas [listed as open][open] whether the extension contains a free idempotent. **The extension does contain free idempotents, and none is isomorphic to such a sum.**
+**What if we change the ground model?** Tachtsis suggested forcing over Feferman’s model as another way to obtain a model with a free ultrafilter but no free idempotent. He [credits the idea to Mathias][slides]. He also conjectured that every free ultrafilter in the extension is isomorphic to a positive finite sum of copies of the generic ultrafilter [Tac18, §4, Problem 5][tachtsis]. In 2025, Fernández-Bretón, Navarro-Castillo and Soria-Rojas [listed as open][open] whether the extension contains a free idempotent. **The extension does contain free idempotents, and none is isomorphic to such a sum.**
 
 Suppose $`F_0`$ satisfies $`\mathsf{ZFC}`$, $`F`$ satisfies $`\mathsf{ZF}+\mathsf{DC}`$, and $`F_0\subseteq F\subseteq F_0[G_0]`$ are transitive models, where the forcing for $`G_0`$ is countable in $`F_0`$. If $`v`$ is generic over $`F`$ for almost inclusion, then $`F[v]`$ [can well-order the reals and has a free idempotent](Idempotent_Ultrafilters/IntermediateSums.lean#L27). Every [positive finite sum](Idempotent_Ultrafilters/IntermediateSums.lean#L39) of copies of $`v`$ is free and nonidempotent. More generally, [no free idempotent is a Rudin–Keisler image of any such sum](Idempotent_Ultrafilters/GenericSums.lean#L142).
 
-**Feferman’s model.** Start over a constructible ground and add countably many Cohen reals. Let $`R_*`$ be the set of reals that belong to extensions by finitely many of these coordinates. The least inner model containing $`R_*`$ as an element contains each of the Cohen reals but [not the set of them](Idempotent_Ultrafilters/FefermanRows.lean#L60). See [Feferman][feferman] and [Blass’s analysis of minimal models][blass81]. This model [satisfies dependent choice and has no free ultrafilter](Idempotent_Ultrafilters/FefermanResults.lean#L60). Forcing over it by almost inclusion [gives choice and a free idempotent](Idempotent_Ultrafilters/FefermanResults.lean#L79). The [existence of this pair](Idempotent_Ultrafilters/FefermanResults.lean#L95) requires only a countable transitive model of $`\mathsf{ZF}`$.
+**Feferman’s model.** Start over a constructible ground and add countably many Cohen reals. Let $`R_*`$ be the set of reals that belong to extensions by finitely many of these coordinates. The least inner model containing $`R_*`$ as an element contains each of the Cohen reals but [not the set of them](Idempotent_Ultrafilters/FefermanRows.lean#L60). See [Feferman][feferman] and [Blass’s analysis of minimal models][blass81]. This model [satisfies dependent choice](Idempotent_Ultrafilters/FefermanResults.lean#L55) and [has no free ultrafilter](Idempotent_Ultrafilters/FefermanResults.lean#L60). Tachtsis recalls both facts [Tac18, p. 565][tachtsis]. Forcing over it by almost inclusion [gives choice and a free idempotent](Idempotent_Ultrafilters/FefermanResults.lean#L79). The [existence of this pair](Idempotent_Ultrafilters/FefermanResults.lean#L95) requires only a countable transitive model of $`\mathsf{ZF}`$.
 
 ## Definitions with set quantifiers
 
@@ -372,9 +372,9 @@ open Idempotent_Ultrafilters
 - **RT12.** Dilip Raghavan and Stevo Todorcevic. *Cofinal types of ultrafilters*. Annals of Pure and Applied Logic **163**(3) (2012), 185–199. [DOI](https://doi.org/10.1016/j.apal.2011.08.002) · [Author’s version][tukey].
 - **Tac18.** Eleftherios Tachtsis. *On the set-theoretic strength of Ellis’ Theorem and the existence of free idempotent ultrafilters on $`\omega`$*. The Journal of Symbolic Logic **83**(2) (2018), 551–571. [DOI][tachtsis].
 
-[question]: https://arxiv.org/pdf/1701.03301#page=13
-[conditional]: https://arxiv.org/pdf/2412.13499#page=23
-[search]: https://arxiv.org/pdf/1109.4277#page=4
+[question]: https://arxiv.org/pdf/1701.03301v1#page=13
+[conditional]: https://arxiv.org/pdf/2412.13499v2#page=23
+[search]: https://arxiv.org/pdf/1109.4277v1#page=4
 [eisworth]: https://doi.org/10.1090/S0002-9939-99-04835-2
 [gamified]: https://arxiv.org/pdf/2602.08138v2#page=12
 [tachtsis]: https://doi.org/10.1017/jsl.2018.22
@@ -384,5 +384,5 @@ open Idempotent_Ultrafilters
 [mathias]: https://doi.org/10.1016/0003-4843%2877%2990006-7
 [slides]: https://www.samos.aegean.gr/actuar/ltah/talks/ETachtsis_Nafpaktos_Topology_Conference_03_07_July_2023.pdf#page=51
 [open]: https://arxiv.org/pdf/2412.13499v2#page=3
-[cofinal]: https://arxiv.org/pdf/1110.4153#page=8
+[cofinal]: https://arxiv.org/pdf/1110.4153v1#page=8
 [tukey]: https://dilip-raghavan.github.io/Papers/tukey.pdf#page=11
