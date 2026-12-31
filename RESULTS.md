@@ -5,9 +5,11 @@ All declaration names below are relative to the namespace `Idempotent_Ultrafilte
 ## Simultaneous avoidance
 
 [`Basic.lean`](Idempotent_Ultrafilters/Basic.lean) fixes the conventions. A free ultrafilter contains no singleton. A free additive idempotent satisfies
-$$
+
+```math
 A\in q\iff \{n:\{m:m+n\in A\}\in q\}\in q.
-$$
+```
+
 In the ordered product $V\otimes W$, the outer quantifier is over $V$ and the inner one over $W$. There is no independence or distinctness condition on the factors.
 
 The key formal statement in [`Avoidance.lean`](Idempotent_Ultrafilters/Avoidance.lean) is
@@ -50,9 +52,9 @@ A word is a nonempty finite set of natural numbers. Its endpoints are its minimu
 
 A selective ultrafilter here is free and homogeneous on some member for every two-coloring of pairs. If $p$ is selective, $v$ is free and $\Gamma$ is analytic, the representation
 
-$
+```math
 a\in v \quad\Longleftrightarrow\quad \exists y\in p\;\Gamma(a,y)
-$
+```
 
 implies that $v$ belongs to the class generated from principal ultrafilters by limits along $p$ and is not an additive idempotent. Sets in the display are represented by characteristic functions. No well-order of the reals is required for this implication.
 

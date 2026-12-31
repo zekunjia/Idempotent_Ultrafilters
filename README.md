@@ -363,14 +363,14 @@ open Idempotent_Ultrafilters
 - **Bla87.** Andreas Blass. *Ultrafilters related to Hindman’s finite-unions theorem and its extensions*. In *Logic and Combinatorics*, Contemporary Mathematics **65** (1987), 89–124. [DOI][blass87].
 - **DT11.** Natasha Dobrinen and Stevo Todorcevic. *Tukey types of ultrafilters*. Illinois Journal of Mathematics **55**(3) (2011), 907–951. [DOI](https://doi.org/10.1215/ijm/1369841791) · [Preprint](https://arxiv.org/abs/1110.4153). Theorem 20 is numbered as in the preprint.
 - **DT18.** Mauro Di Nasso and Eleftherios Tachtsis. *Idempotent ultrafilters without Zorn’s Lemma*. Proceedings of the American Mathematical Society **146** (2018), 397–411. [DOI](https://doi.org/10.1090/proc/13719) · [Preprint](https://arxiv.org/abs/1701.03301). The question above is [(6) on p. 13 of the preprint][question], numbered (5) on p. 410 in the published version.
-- **Eis99.** Todd Eisworth. *Selective ultrafilters and $`\omega\to(\omega)^\omega`$*. Proceedings of the American Mathematical Society **127**(10) (1999), 3067–3071. [DOI][eisworth].
+- **Eis99.** Todd Eisworth. *Selective ultrafilters and* $`\omega\to(\omega)^\omega`$. Proceedings of the American Mathematical Society **127**(10) (1999), 3067–3071. [DOI][eisworth].
 - **Fef65.** Solomon Feferman. *Some applications of the notions of forcing and generic sets*. Fundamenta Mathematicae **56**(3) (1965), 325–345. [DOI][feferman].
 - **FNS25.** David Fernández-Bretón, Jareb Navarro-Castillo and Jesús A. Soria-Rojas. *Q-points, selective ultrafilters, and idempotents, with an application to choiceless set theory*. Journal of the London Mathematical Society **112**(2) (2025), e70249. [DOI](https://doi.org/10.1112/jlms.70249) · [Preprint](https://arxiv.org/abs/2412.13499). Theorem numbers here follow the preprint.
 - **KN26.** Takayuki Kihara and Ming Ng. *The game-theoretic Katětov order and idealised effective subtoposes*. Preprint (2026). [arXiv:2602.08138v2](https://arxiv.org/abs/2602.08138v2).
 - **Kre12.** Alexander P. Kreuzer. *Non-principal ultrafilters, program extraction and higher-order reverse mathematics*. Journal of Mathematical Logic **12**(1) (2012), 1250002. [DOI](https://doi.org/10.1142/S021906131250002X) · [Preprint](https://arxiv.org/abs/1109.4277). Theorem 3 is numbered as in the preprint.
 - **Mat77.** A. R. D. Mathias. *Happy families*. Annals of Mathematical Logic **12**(1) (1977), 59–111. [DOI][mathias].
 - **RT12.** Dilip Raghavan and Stevo Todorcevic. *Cofinal types of ultrafilters*. Annals of Pure and Applied Logic **163**(3) (2012), 185–199. [DOI](https://doi.org/10.1016/j.apal.2011.08.002) · [Author’s version][tukey].
-- **Tac18.** Eleftherios Tachtsis. *On the set-theoretic strength of Ellis’ Theorem and the existence of free idempotent ultrafilters on $`\omega`$*. The Journal of Symbolic Logic **83**(2) (2018), 551–571. [DOI][tachtsis].
+- **Tac18.** Eleftherios Tachtsis. *On the set-theoretic strength of Ellis’ Theorem and the existence of free idempotent ultrafilters on* $`\omega`$. The Journal of Symbolic Logic **83**(2) (2018), 551–571. [DOI][tachtsis].
 
 [question]: https://arxiv.org/pdf/1701.03301v1#page=13
 [conditional]: https://arxiv.org/pdf/2412.13499v2#page=23
