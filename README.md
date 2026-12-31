@@ -10,6 +10,8 @@ For a selective ultrafilter $`p`$, a free ultrafilter is [Kleene reducible](#kle
 
 **Verification.** Each result linked to a Lean declaration below has a complete Lean 4 proof. The library contains no `sorry` and introduces no axioms. All its theorems passed the [axiom audit and kernel replay](#build-and-verify). See [Results and hypotheses](RESULTS.md) for the individual constructions and their assumptions.
 
+A paper presenting these results and their proofs is in preparation.
+
 ## Di Nasso and Tachtsis’s question
 
 Write $`\omega=\{0,1,2,\ldots\}`$. An ultrafilter on $`\omega`$ is **free** if it contains no singleton, equivalently, if it is nonprincipal. For $`A\subseteq\omega`$ put $`A-n=\{m:m+n\in A\}`$. The sum of two ultrafilters is defined by
